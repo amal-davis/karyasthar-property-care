@@ -1,0 +1,83 @@
+{% load static %}
+{# Hero carousel. Slide content: core/content.py (HERO_SLIDES). Behaviour: static/js/main.js (initHeroSlider). #}
+<section class="hero" id="top">
+  <div class="hero-slider" data-hero-slider data-interval="6000" role="region" aria-roledescription="carousel" aria-label="Karyasthar Property Care highlights">
+
+    <div class="hero-slides" data-hero-track aria-live="off">
+      {% for slide in hero_slides %}
+      <div class="hero-slide hero-slide--{{ slide.key }}{% if forloop.first %} is-active{% endif %}" id="hero-slide-{{ forloop.counter }}"
+           role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ hero_slides|length }}"
+           data-hero-slide {% if not forloop.first %}aria-hidden="true" inert{% endif %}>
+        {% if forloop.first %}
+        <img class="hero-slide-media"
+             src="{% static slide.image|add:'-1920.webp' %}"
+             srcset="{% static slide.image|add:'-960.webp' %} 960w, {% static slide.image|add:'-1920.webp' %} 1920w"
+             sizes="100vw" width="1920" height="1280" fetchpriority="high" decoding="async"
+             style="object-position: {{ slide.position }}" alt="{{ slide.alt }}">
+        {% else %}
+        {# Deferred: main.js swaps data-src/data-srcset in after the page has loaded #}
+        <img class="hero-slide-media"
+             src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+             data-src="{% static slide.image|add:'-1920.webp' %}"
+             data-srcset="{% static slide.image|add:'-960.webp' %} 960w, {% static slide.image|add:'-1920.webp' %} 1920w"
+             sizes="100vw" width="1920" height="1280" decoding="async"
+             style="object-position: {{ slide.position }}" alt="{{ slide.alt }}">
+        {% endif %}
+        <div class="hero-slide-shade" aria-hidden="true"></div>
+
+        <div class="container-xl hero-slide-inner">
+          <div class="hero-content">
+            <p class="eyebrow eyebrow--light hero-eyebrow hero-anim">{{ slide.label }}</p>
+            {% if forloop.first %}
+            <h1 class="hero-title hero-anim"{% if slide.title_lang %} lang="{{ slide.title_lang }}"{% endif %}>{{ slide.title_lines.0 }}<br> {{ slide.title_lines.1 }}</h1>
+            {% else %}
+            <h2 class="hero-title hero-anim{% if slide.title_lang %} hero-title--{{ slide.title_lang }}{% endif %}"{% if slide.title_lang %} lang="{{ slide.title_lang }}"{% endif %}>{{ slide.title_lines.0 }}<br> {{ slide.title_lines.1 }}</h2>
+            {% endif %}
+            <p class="hero-lead hero-anim">{{ slide.text }}</p>
+            <div class="hero-actions hero-anim">
+              <a class="btn btn-light btn-lg" href="{{ slide.primary.href }}">{{ slide.primary.label }} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+              <a class="btn btn-ghost-light btn-lg" href="{{ slide.secondary.href }}">{{ slide.secondary.label }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="hero-controls">
+      <div class="container-xl hero-controls-inner">
+        <div class="hero-indicators" role="group" aria-label="Choose a slide">
+          {% for slide in hero_slides %}
+          <button class="hero-indicator{% if forloop.first %} is-active{% endif %}" type="button"
+                  aria-controls="hero-slide-{{ forloop.counter }}" {% if forloop.first %}aria-current="true"{% endif %}
+                  aria-label="Slide {{ forloop.counter }}: {{ slide.indicator }}" data-hero-dot="{{ forloop.counter0 }}">
+            <span class="hero-indicator-text" aria-hidden="true"><span class="hero-indicator-num">{{ forloop.counter|stringformat:"02d" }}</span><span class="hero-indicator-name">{{ slide.indicator }}</span></span>
+            <span class="hero-indicator-track" aria-hidden="true"><span class="hero-indicator-fill"></span></span>
+          </button>
+          {% endfor %}
+        </div>
+
+        <div class="hero-nav">
+          <button class="hero-nav-btn hero-pause" type="button" aria-label="Pause slideshow" data-hero-pause>
+            <svg class="icon icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <svg class="icon icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>
+          </button>
+          <button class="hero-nav-btn" type="button" aria-label="Previous slide" data-hero-prev>
+            <svg class="icon" aria-hidden="true" style="transform: scaleX(-1)"><use href="#i-arrow-right"></use></svg>
+          </button>
+          <button class="hero-nav-btn" type="button" aria-label="Next slide" data-hero-next>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-xl">
+    <ul class="assurance-bar" aria-label="At a glance">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg><span><strong>Based in Thiruvananthapuram</strong> A local team on the ground</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg><span><strong>Arranged from anywhere</strong> By phone, WhatsApp or email</span></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg><span><strong>One-time or regular</strong> Upkeep planned around you</span></li>
+    </ul>
+  </div>
+</section>

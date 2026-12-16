@@ -1,0 +1,33 @@
+{% load static %}
+<section class="page-hero" aria-labelledby="page-title">
+  <img class="page-hero-media"
+       src="{% static 'images/why-us/why-hero-1920.webp' %}"
+       srcset="{% static 'images/why-us/why-hero-960.webp' %} 960w, {% static 'images/why-us/why-hero-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1280" fetchpriority="high" decoding="async"
+       alt="A white two-storey villa among palm trees, with a swimming pool in the garden">
+  <div class="page-hero-shade" aria-hidden="true"></div>
+
+  <div class="container-xl page-hero-inner">
+    <nav class="breadcrumb page-anim" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><span aria-current="page">Why Choose Us</span></li>
+      </ol>
+    </nav>
+
+    <div class="page-hero-content">
+      <p class="eyebrow eyebrow--light page-anim" style="--anim-delay: 0.15s">Why Choose Us</p>
+      <h1 class="page-hero-title page-anim" id="page-title" style="--anim-delay: 0.28s">Why Your Home Deserves Karyasthar.</h1>
+      <p class="page-hero-lead page-anim" style="--anim-delay: 0.44s">Because maintaining your home should never become a concern just because you live far away. We bring essential property care services together with a convenient, homeowner-focused approach.</p>
+      <div class="page-hero-actions page-anim" style="--anim-delay: 0.6s">
+        <a class="btn btn-light btn-lg" href="#what-makes-us-different">Discover What Makes Us Different <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+      </div>
+    </div>
+
+    <ul class="page-hero-facts page-anim" style="--anim-delay: 0.75s" aria-label="At a glance">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> Local team in Thiruvananthapuram</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg> For homeowners near and far</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg> Scope agreed before work begins</li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,31 @@
+{% load static %}
+<section class="page-hero" aria-labelledby="page-title">
+  <img class="page-hero-media"
+       src="{% static 'images/how/how-hero-1920.webp' %}"
+       srcset="{% static 'images/how/how-hero-960.webp' %} 960w, {% static 'images/how/how-hero-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1280" fetchpriority="high" decoding="async"
+       alt="A modern home with large lit windows, a mature tree and a lawn at dusk">
+  <div class="page-hero-shade" aria-hidden="true"></div>
+
+  <div class="container-xl page-hero-inner">
+    <nav class="breadcrumb page-anim" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><span aria-current="page">How It Works</span></li>
+      </ol>
+    </nav>
+
+    <div class="page-hero-content">
+      <p class="eyebrow eyebrow--light page-anim" style="--anim-delay: 0.15s">How It Works</p>
+      <h1 class="page-hero-title page-anim" id="page-title" style="--anim-delay: 0.28s">A Simple Process. Complete Care for Your Home.</h1>
+      <p class="page-hero-lead page-anim" style="--anim-delay: 0.44s">From your first enquiry to coordinating the maintenance work, Karyasthar makes it easier to look after your property in Kerala, wherever you live.</p>
+      <div class="page-hero-actions page-anim" style="--anim-delay: 0.6s">
+        <a class="btn btn-light btn-lg" href="#the-process">See How It Works <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+      </div>
+    </div>
+
+    <ol class="page-hero-facts how-hero-steps page-anim" style="--anim-delay: 0.75s" aria-label="The four steps">
+      {% for s in steps %}<li><span>{{ s.number }}</span> {{ s.title }}</li>{% endfor %}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,51 @@
+{% load static %}
+<section class="section why-nri" id="nri-homeowners" aria-labelledby="nri-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-6 order-lg-2">
+        <div class="why-nri-copy">
+          <p class="eyebrow" data-reveal>For NRI Homeowners</p>
+          <h2 class="section-title" id="nri-title" data-reveal>Thousands of Miles Away, Without Losing Touch With Home.</h2>
+          <p class="lead-text" data-reveal>Your home in Kerala remains an important part of your life, even when your everyday life happens somewhere else.</p>
+          <p data-reveal>Whether you live in the Middle East, Europe, the United Kingdom, the United States or elsewhere, managing your property from a distance can be challenging.</p>
+          <p data-reveal>Karyasthar aims to make that responsibility easier by providing a local point of contact for your home's maintenance requirements.</p>
+
+          <ul class="why-nri-blocks">
+            {% for b in nri_blocks %}
+            <li data-reveal>
+              <span class="why-nri-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ b.icon }}"></use></svg></span>
+              <div>
+                <h3>{{ b.title }}</h3>
+                <p>{{ b.text }}</p>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-6 order-lg-1">
+        <div class="why-nri-visual" data-reveal>
+          <figure class="why-media why-nri-main">
+            <div class="why-media-frame">
+              <img src="{% static 'images/why-us/nri-kerala-1200.webp' %}"
+                   srcset="{% static 'images/why-us/nri-kerala-640.webp' %} 640w, {% static 'images/why-us/nri-kerala-1200.webp' %} 1200w"
+                   sizes="(min-width: 992px) 38vw, 80vw" width="1200" height="1500" loading="lazy" decoding="async"
+                   alt="Coconut palms leaning over a Kerala backwater, with a traditional houseboat on the water">
+            </div>
+            <figcaption class="why-nri-tag"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg> Home, in Kerala</figcaption>
+          </figure>
+          <figure class="why-media why-nri-inset">
+            <div class="why-media-frame">
+              <img src="{% static 'images/why-us/nri-connect-640.webp' %}"
+                   srcset="{% static 'images/why-us/nri-connect-640.webp' %} 640w, {% static 'images/why-us/nri-connect-1200.webp' %} 1200w"
+                   sizes="(min-width: 992px) 22vw, 55vw" width="640" height="480" loading="lazy" decoding="async"
+                   alt="A laptop showing a video call beside a coffee mug">
+            </div>
+            <figcaption class="why-nri-tag why-nri-tag--light"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg> Wherever you live</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

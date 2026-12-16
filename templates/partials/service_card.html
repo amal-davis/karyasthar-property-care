@@ -1,0 +1,28 @@
+{% load static %}
+{# Expects `service` and `forloop` in context. #}
+<article class="service-card" id="service-{{ service.slug }}" data-reveal>
+  <div class="service-media">
+    <img src="{% static service.image|add:'-640.webp' %}"
+         srcset="{% static service.image|add:'-640.webp' %} 640w, {% static service.image|add:'-1200.webp' %} 1200w"
+         sizes="(min-width: 992px) 30vw, (min-width: 576px) 46vw, 92vw"
+         width="640" height="480" loading="lazy" decoding="async" alt="{{ service.alt }}">
+    <span class="service-index" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+  </div>
+  <div class="service-body">
+    <div class="service-title-row">
+      <span class="service-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ service.icon }}"></use></svg></span>
+      <h3 class="service-title">{{ service.title }}</h3>
+    </div>
+    <p class="service-text">{{ service.description }}</p>
+    <button class="link-arrow service-toggle" type="button" aria-expanded="false" aria-controls="details-{{ service.slug }}" data-service-toggle>
+      Learn more <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+    </button>
+    <div class="service-details" id="details-{{ service.slug }}" hidden>
+      <p class="service-details-label">Typically includes</p>
+      <ul>
+        {% for item in service.includes %}<li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>{{ item }}</li>{% endfor %}
+      </ul>
+      <a class="link-arrow" href="#enquiry" data-preselect-service="{{ service.slug }}">Request {{ service.short|lower }} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+    </div>
+  </div>
+</article>

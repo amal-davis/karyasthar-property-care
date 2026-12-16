@@ -1,0 +1,31 @@
+<section class="section section--white faq why-faq" id="why-faq" aria-labelledby="faq-title">
+  <div class="container-xl">
+    <div class="row gx-lg-5 gy-5">
+      <div class="col-lg-5">
+        <div class="faq-intro">
+          <p class="eyebrow" data-reveal>FAQ</p>
+          <h2 class="section-title" id="faq-title" data-reveal>Questions About Choosing Karyasthar?</h2>
+          <p data-reveal>Straightforward answers for homeowners in Kerala and abroad. Have a different question? Ask it in your enquiry.</p>
+          <a class="link-arrow" href="{% url 'contact' %}" data-reveal>Contact our team <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="accordion" data-accordion>
+          {% for faq in faqs %}
+          <div class="accordion-item" data-reveal>
+            <h3 class="accordion-heading">
+              <button class="accordion-trigger" type="button" id="wfaq-q{{ forloop.counter }}" aria-expanded="false" aria-controls="wfaq-a{{ forloop.counter }}">
+                <span>{{ faq.question }}</span>
+                <span class="accordion-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="accordion-panel" id="wfaq-a{{ forloop.counter }}" role="region" aria-labelledby="wfaq-q{{ forloop.counter }}" hidden>
+              <p>{{ faq.answer }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

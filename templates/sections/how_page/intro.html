@@ -1,0 +1,26 @@
+{% load static %}
+<section class="section how-intro" id="introduction" aria-labelledby="intro-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-6 order-lg-2">
+        <figure class="how-media how-intro-media" data-reveal>
+          <div class="how-media-frame">
+            <img src="{% static 'images/how/how-intro-1200.webp' %}"
+                 srcset="{% static 'images/how/how-intro-640.webp' %} 640w, {% static 'images/how/how-intro-1200.webp' %} 1200w"
+                 sizes="(min-width: 992px) 46vw, 100vw" width="1200" height="1500" loading="lazy" decoding="async"
+                 alt="A bright living room with a leather sofa, soft lighting and indoor plants">
+          </div>
+        </figure>
+      </div>
+      <div class="col-lg-6 order-lg-1">
+        <div class="how-intro-copy">
+          <p class="eyebrow" data-reveal>Introduction</p>
+          <h2 class="section-title" id="intro-title" data-reveal>Property Care, Without the Complications.</h2>
+          <p class="lead-text" data-reveal>Managing a home from another city or country can be challenging. Finding the right assistance, discussing maintenance requirements and coordinating work can take time and effort.</p>
+          <p data-reveal>At Karyasthar, we aim to make the process straightforward through clear communication, convenient enquiries and coordinated property maintenance services.</p>
+          <p data-reveal>Our process is designed to help homeowners explain their requirements, review the proposed work and arrange maintenance with greater convenience.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,36 @@
+{% load static %}
+<section class="section section--navy about-approach" id="our-approach" aria-labelledby="approach-title">
+  <div class="container-xl">
+    <div class="row gx-lg-5 gy-5">
+      <div class="col-lg-5">
+        <div class="approach-intro">
+          <p class="eyebrow eyebrow--light" data-reveal>Our Approach</p>
+          <h2 class="section-title" id="approach-title" data-reveal>A More Convenient Way to Care for Your Property.</h2>
+          <p data-reveal>Caring for a home from a distance is easier with one clear point of contact. This is how we work with you, from the first conversation to the finished job.</p>
+          <figure class="approach-media about-media" data-reveal>
+            <div class="about-media-frame">
+              <img src="{% static 'images/about/approach-1200.webp' %}"
+                   srcset="{% static 'images/about/approach-640.webp' %} 640w, {% static 'images/about/approach-1200.webp' %} 1200w"
+                   sizes="(min-width: 992px) 36vw, 100vw" width="1200" height="1059" loading="lazy" decoding="async"
+                   alt="A calm, well-kept living room with a yellow armchair and natural light">
+            </div>
+          </figure>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <ol class="approach-steps">
+          {% for step in approach %}
+          <li class="approach-step" data-reveal>
+            <span class="approach-num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+            <div class="approach-copy">
+              <h3><span class="visually-hidden">Step {{ forloop.counter }}: </span>{{ step.title }}</h3>
+              <p>{{ step.text }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+<section class="section section--white why-trust" id="transparency" aria-labelledby="trust-title">
+  <div class="container-xl">
+    <div class="row gx-lg-5 gy-5 align-items-center">
+      <div class="col-lg-5">
+        <p class="eyebrow" data-reveal>Building Trust Through Transparency</p>
+        <h2 class="section-title" id="trust-title" data-reveal>Clear Communication. Informed Decisions.</h2>
+        <p class="lead-text" data-reveal>Entrusting someone with your property requires confidence and clear communication.</p>
+        <p class="why-muted" data-reveal>We believe homeowners should understand the work being proposed, the estimated costs and the arrangements before proceeding.</p>
+        <p class="why-muted" data-reveal>Our approach is built around transparent discussions, clear service requirements and communication with the homeowner.</p>
+      </div>
+      <div class="col-lg-7">
+        <ol class="why-trust-panel" data-reveal>
+          {% for p in transparency_points %}
+          <li class="why-trust-item">
+            <span class="why-trust-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ p.icon }}"></use></svg></span>
+            <div>
+              <h3>{{ p.title }}</h3>
+              <p>{{ p.text }}</p>
+            </div>
+            <span class="why-trust-num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

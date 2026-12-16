@@ -1,0 +1,35 @@
+{% load static %}
+<section class="section section--white about-problem" id="the-problem" aria-labelledby="problem-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>The Problem We Solve</p>
+        <h2 class="section-title" id="problem-title" data-reveal>Being Away Shouldn't Mean Leaving Your Home Uncared For.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>A home in Kerala is worth keeping well, but looking after it from another city or another country brings real challenges.</p>
+      </div>
+    </div>
+
+    <ol class="challenge-list">
+      {% for item in challenges %}
+      <li class="challenge" data-reveal>
+        <span class="challenge-num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+        <h3 class="challenge-title">{{ item.title }}</h3>
+        <p>{{ item.text }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+
+    <div class="bridge" data-reveal>
+      <div class="bridge-graphic" aria-hidden="true">
+        <span class="bridge-end"><span class="bridge-dot"><svg class="icon"><use href="#i-globe"></use></svg></span>Wherever you live</span>
+        <span class="bridge-line"></span>
+        <span class="bridge-mark"><img src="{% static 'images/logo/favicon-180.png' %}" width="180" height="180" alt="" loading="lazy">Karyasthar</span>
+        <span class="bridge-line"></span>
+        <span class="bridge-end bridge-end--home"><span class="bridge-dot"><svg class="icon"><use href="#i-home"></use></svg></span>Your home in Kerala</span>
+      </div>
+      <p class="bridge-text">Karyasthar bridges that distance by providing local property care support when you cannot be physically present.</p>
+    </div>
+  </div>
+</section>

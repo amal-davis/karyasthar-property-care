@@ -1,0 +1,33 @@
+{% load static %}
+<section class="page-hero" aria-labelledby="page-title">
+  <img class="page-hero-media"
+       src="{% static 'images/services-page/services-hero-1920.webp' %}"
+       srcset="{% static 'images/services-page/services-hero-960.webp' %} 960w, {% static 'images/services-page/services-hero-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1280" fetchpriority="high" decoding="async"
+       alt="A modern home with a swimming pool and landscaped terrace at dusk">
+  <div class="page-hero-shade" aria-hidden="true"></div>
+
+  <div class="container-xl page-hero-inner">
+    <nav class="breadcrumb page-anim" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><span aria-current="page">Our Services</span></li>
+      </ol>
+    </nav>
+
+    <div class="page-hero-content">
+      <p class="eyebrow eyebrow--light page-anim" style="--anim-delay: 0.15s">Our Services</p>
+      <h1 class="page-hero-title page-anim" id="page-title" style="--anim-delay: 0.28s">Complete Home Care, Under One Roof.</h1>
+      <p class="page-hero-lead page-anim" style="--anim-delay: 0.44s">From essential repairs to regular property maintenance, Karyasthar helps homeowners keep their properties in Thiruvananthapuram clean, comfortable and well maintained.</p>
+      <div class="page-hero-actions page-anim" style="--anim-delay: 0.6s">
+        <a class="btn btn-light btn-lg" href="#service-categories">Explore Our Services <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+      </div>
+    </div>
+
+    <ul class="page-hero-facts page-anim" style="--anim-delay: 0.75s" aria-label="At a glance">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg> Six service categories</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg> One-time or regular care</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> Thiruvananthapuram, Kerala</li>
+    </ul>
+  </div>
+</section>

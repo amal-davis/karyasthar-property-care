@@ -1,0 +1,30 @@
+{% load static %}
+<section class="page-hero" aria-labelledby="page-title">
+  <img class="page-hero-media"
+       src="{% static 'images/about/about-hero-1920.webp' %}"
+       srcset="{% static 'images/about/about-hero-960.webp' %} 960w, {% static 'images/about/about-hero-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1280" fetchpriority="high" decoding="async"
+       alt="A modern white home with a swimming pool, framed by tropical planting">
+  <div class="page-hero-shade" aria-hidden="true"></div>
+
+  <div class="container-xl page-hero-inner">
+    <nav class="breadcrumb page-anim" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><span aria-current="page">About Us</span></li>
+      </ol>
+    </nav>
+
+    <div class="page-hero-content">
+      <p class="eyebrow eyebrow--light page-anim" style="--anim-delay: 0.15s">About Karyasthar</p>
+      <h1 class="page-hero-title page-anim" id="page-title" style="--anim-delay: 0.28s">Taking Care of Homes, Wherever Life Takes You.</h1>
+      <p class="page-hero-lead page-anim" style="--anim-delay: 0.44s">At Karyasthar Property Care, we believe every home deserves attention, care and proper maintenance. We help homeowners in Thiruvananthapuram keep their properties in excellent condition, even when they are miles away.</p>
+    </div>
+
+    <ul class="page-hero-facts page-anim" style="--anim-delay: 0.6s" aria-label="At a glance">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> Thiruvananthapuram, Kerala</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg> Residential property care</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg> For homeowners near and far</li>
+    </ul>
+  </div>
+</section>

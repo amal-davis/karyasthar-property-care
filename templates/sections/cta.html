@@ -1,0 +1,16 @@
+{% load static %}
+<section class="cta-band" id="get-started" aria-labelledby="cta-title">
+  <img class="cta-media" src="{% static 'images/sections/cta-villa-1200.webp' %}"
+       srcset="{% static 'images/sections/cta-villa-640.webp' %} 640w, {% static 'images/sections/cta-villa-1200.webp' %} 1200w"
+       sizes="100vw" width="1200" height="800" loading="lazy" decoding="async" alt="">
+  <div class="cta-shade" aria-hidden="true"></div>
+  <div class="container-xl cta-inner">
+    <p class="eyebrow eyebrow--light" data-reveal>Get Started</p>
+    <h2 class="cta-title" id="cta-title" data-reveal>Your Home in Kerala Is in Good Hands.</h2>
+    <p class="cta-text" data-reveal>Let Karyasthar take care of your property while you focus on life, wherever you are.</p>
+    <div class="cta-actions" data-reveal>
+      <a class="btn btn-light btn-lg" href="#enquiry">Request a Service <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      <a class="btn btn-ghost-light btn-lg" href="#contact">Contact Us</a>
+    </div>
+  </div>
+</section>

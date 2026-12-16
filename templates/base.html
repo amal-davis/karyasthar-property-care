@@ -1,0 +1,54 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.classList.add('js');</script>
+  <title>{% block title %}Karyasthar Property Care | Home Maintenance in Thiruvananthapuram{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Professional home maintenance and property care in Thiruvananthapuram, Kerala. Plumbing, electrical, cleaning, repairs and garden care for homeowners living near and far.{% endblock %}">
+  <meta name="theme-color" content="#0b2f5e">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+  {# Open Graph / social sharing #}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Karyasthar Property Care">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="{% block og_title %}Karyasthar Property Care | Your Home in Kerala, Our Responsibility{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}Home maintenance and property care in Thiruvananthapuram for homeowners living near and far.{% endblock %}">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  {% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/hero/hero-villa-1920.webp' %}">
+  <meta property="og:image:alt" content="A contemporary home at dusk with warm interior lights">{% endblock %}
+  <meta name="twitter:card" content="summary_large_image">
+
+  {# Favicons, cropped from the official logo emblem #}
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/logo/favicon-32.png' %}">
+  <link rel="icon" type="image/png" sizes="180x180" href="{% static 'images/logo/favicon-180.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'images/logo/apple-touch-icon.png' %}">
+
+  {# Fonts #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Malayalam:wght@600;700&display=swap">
+
+  {# Bootstrap 5: reboot and grid only, so the visual design stays our own #}
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap-reboot.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap-grid.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v={{ asset_version }}">
+  <link rel="stylesheet" href="{% static 'css/responsive.css' %}?v={{ asset_version }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  {% include 'partials/icons.html' %}
+  {% include 'partials/header.html' %}
+
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include 'partials/footer.html' %}
+
+  <script src="{% static 'js/main.js' %}?v={{ asset_version }}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

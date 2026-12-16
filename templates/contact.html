@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact Karyasthar Property Care | Home Maintenance in Thiruvananthapuram{% endblock %}
+{% block meta_description %}Contact Karyasthar Property Care for professional home maintenance and property care services in Thiruvananthapuram, Kerala. Enquire from anywhere in the world.{% endblock %}
+{% block og_title %}Contact Karyasthar Property Care{% endblock %}
+{% block og_description %}Enquire from anywhere in the world about home maintenance and property care in Thiruvananthapuram, Kerala.{% endblock %}
+{% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/contact/contact-hero-1920.webp' %}">
+  <meta property="og:image:alt" content="A modern home with a landscaped front lawn">{% endblock %}
+{% block body_class %}page-contact{% endblock %}
+
+{% block extra_head %}
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="{% static 'images/contact/contact-hero-960.webp' %} 960w, {% static 'images/contact/contact-hero-1920.webp' %} 1920w"
+        imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="{% static 'css/pages/contact.css' %}?v={{ asset_version }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "name": "Contact Karyasthar Property Care",
+        "url": "{{ request.build_absolute_uri }}",
+        "description": "Service enquiries for home maintenance and property care in Thiruvananthapuram, Kerala."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+          {"@type": "ListItem", "position": 2, "name": "Contact Us", "item": "{{ request.build_absolute_uri }}"}
+        ]
+      }
+    ]
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+  {% include 'sections/contact/hero.html' %}
+  {% include 'sections/contact/info.html' %}
+  {% include 'sections/contact/form.html' %}
+  {% include 'sections/contact/whatsapp.html' %}
+  {% include 'sections/contact/location.html' %}
+  {% include 'sections/contact/faq.html' %}
+  {% include 'sections/contact/cta.html' %}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/contact.js' %}?v={{ asset_version }}" defer></script>
+{% endblock %}

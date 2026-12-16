@@ -1,0 +1,58 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="container-xl">
+    <div class="row gx-4 gx-lg-5 gy-5 footer-top">
+      <div class="col-lg-4 col-md-12">
+        <a class="footer-brand" href="{% url 'home' %}" aria-label="Karyasthar Property Care, home">
+          <img src="{% static 'images/logo/karyasthar-logo.webp' %}" width="640" height="321" alt="Karyasthar Property Care" loading="lazy">
+        </a>
+        <p class="footer-intro">Home maintenance and property care in Thiruvananthapuram, for homeowners living near and far. One local team to look after your home in Kerala.</p>
+        <ul class="social-list" aria-label="Social media">
+          {% for social in social_links %}
+          <li>
+            {% if social.url %}
+            <a class="social-link" href="{{ social.url }}" target="_blank" rel="noopener" aria-label="{{ social.name }}"><svg class="icon-brand" aria-hidden="true"><use href="#b-{{ social.icon }}"></use></svg></a>
+            {% else %}
+            <span class="social-link is-pending" title="{{ social.name }}: coming soon"><svg class="icon-brand" aria-hidden="true"><use href="#b-{{ social.icon }}"></use></svg><span class="visually-hidden">{{ social.name }} (coming soon)</span></span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-2">
+        <h2 class="footer-heading">Explore</h2>
+        <ul class="footer-links">
+          <li><a href="{% url 'about' %}">About Us</a></li>
+          <li><a href="{% url 'services' %}">Services</a></li>
+          <li><a href="{% url 'how_it_works' %}">How It Works</a></li>
+          <li><a href="{% url 'why_choose_us' %}">Why Choose Us</a></li>
+          <li><a href="{% url 'home' %}#faq">FAQ</a></li>
+          <li><a href="{% url 'contact' %}">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <h2 class="footer-heading">Services</h2>
+        <ul class="footer-links">
+          {% for service in nav_services %}
+          <li><a href="{% url 'services' %}#{{ service.slug }}">{{ service.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="col-md-4 col-lg-3">
+        <h2 class="footer-heading">Contact</h2>
+        {% include 'partials/contact_list.html' with variant='footer' %}
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ current_year }} Karyasthar Property Care. All rights reserved.</p>
+      <ul class="footer-legal">
+        <li><a href="{% url 'privacy_policy' %}">Privacy Policy</a></li>
+        <li>Thiruvananthapuram, Kerala, India</li>
+      </ul>
+    </div>
+  </div>
+</footer>

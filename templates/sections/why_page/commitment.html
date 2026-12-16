@@ -1,0 +1,21 @@
+{% load static %}
+<section class="why-commit" id="our-commitment" aria-labelledby="commit-title">
+  <div class="container-xl">
+    <div class="why-commit-inner">
+      <figure class="why-media why-commit-media" data-reveal>
+        <div class="why-media-frame">
+          <img src="{% static 'images/why-us/commitment-1200.webp' %}"
+               srcset="{% static 'images/why-us/commitment-640.webp' %} 640w, {% static 'images/why-us/commitment-1200.webp' %} 1200w, {% static 'images/why-us/commitment-1920.webp' %} 1920w"
+               sizes="(min-width: 992px) 70vw, 100vw" width="1920" height="1280" loading="lazy" decoding="async"
+               alt="A white home with tropical planting and a palm, in warm afternoon light">
+        </div>
+      </figure>
+      <div class="why-commit-card" data-reveal>
+        <p class="eyebrow eyebrow--light">Our Commitment</p>
+        <h2 class="why-commit-title" id="commit-title">Your Home Matters. And So Does Its Care.</h2>
+        <p>We understand that a home represents comfort, memories and a sense of belonging. Our commitment is to help homeowners maintain their properties with the attention and consideration they deserve.</p>
+        <a class="link-arrow link-arrow--light" href="{% url 'about' %}">More about Karyasthar <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      </div>
+    </div>
+  </div>
+</section>

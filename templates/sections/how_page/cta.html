@@ -1,0 +1,16 @@
+{% load static %}
+<section class="cta-band cta-band--page" id="get-started" aria-labelledby="how-cta-title">
+  <img class="cta-media" src="{% static 'images/how/how-cta-1200.webp' %}"
+       srcset="{% static 'images/how/how-cta-640.webp' %} 640w, {% static 'images/how/how-cta-1200.webp' %} 1200w, {% static 'images/how/how-cta-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1280" loading="lazy" decoding="async" alt="">
+  <div class="cta-shade" aria-hidden="true"></div>
+  <div class="container-xl cta-inner">
+    <p class="eyebrow eyebrow--light" data-reveal>Get Started</p>
+    <h2 class="cta-title" id="how-cta-title" data-reveal>Ready to Give Your Home the Care It Deserves?</h2>
+    <p class="cta-text" data-reveal>Tell us about your property and let our team understand how we can help you maintain your home in Kerala.</p>
+    <div class="cta-actions" data-reveal>
+      <a class="btn btn-light btn-lg" href="{% url 'contact' %}#enquiry-form">Request a Service <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      <a class="btn btn-ghost-light btn-lg" href="{% url 'contact' %}">Contact Our Team</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,27 @@
+<section class="section section--white why-reasons" id="what-makes-us-different" aria-labelledby="reasons-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Six Reasons to Choose Karyasthar</p>
+        <h2 class="section-title" id="reasons-title" data-reveal>What Makes Karyasthar Different?</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>A simple, homeowner-focused way to look after your property in Thiruvananthapuram.</p>
+        <a class="link-arrow" href="{% url 'services' %}">See our services <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      </div>
+    </div>
+
+    <ol class="why-grid">
+      {% for r in reasons %}
+      <li class="why-item" data-reveal style="--reveal-delay: {% cycle '0s' '0.1s' '0.2s' %}">
+        <div class="why-item-top">
+          <span class="why-item-num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+          <span class="why-item-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ r.icon }}"></use></svg></span>
+        </div>
+        <h3>{{ r.title }}</h3>
+        <p>{{ r.text }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

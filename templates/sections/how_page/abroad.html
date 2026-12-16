@@ -1,0 +1,35 @@
+{% load static %}
+<section class="section section--white how-abroad" id="homeowners-abroad" aria-labelledby="abroad-title">
+  <div class="container-xl">
+    <div class="how-abroad-head">
+      <div>
+        <p class="eyebrow" data-reveal>Designed for Homeowners Living Abroad</p>
+        <h2 class="section-title" id="abroad-title" data-reveal>You Don't Have to Be in Kerala to Take Care of Your Home.</h2>
+      </div>
+      <div class="how-abroad-text">
+        <p class="lead-text" data-reveal>Whether you're living in Dubai, London, Qatar, the United States or anywhere else in the world, you can share your property's maintenance requirements with our team remotely.</p>
+        <p data-reveal>Karyasthar aims to make property care more convenient by allowing homeowners to communicate their requirements without needing to be physically present in Kerala for every maintenance discussion.</p>
+      </div>
+    </div>
+
+    <div class="how-abroad-stage">
+      <figure class="how-media how-abroad-media" data-reveal>
+        <div class="how-media-frame">
+          <img src="{% static 'images/how/abroad-1920.webp' %}"
+               srcset="{% static 'images/how/abroad-960.webp' %} 960w, {% static 'images/how/abroad-1920.webp' %} 1920w"
+               sizes="(min-width: 1320px) 1290px, 100vw" width="1920" height="1080" loading="lazy" decoding="async"
+               alt="A modern living area with floor-to-ceiling glass doors opening onto a swimming pool">
+        </div>
+      </figure>
+      <ol class="abroad-points" data-reveal>
+        {% for p in abroad_points %}
+        <li>
+          <span class="abroad-num" aria-hidden="true">{{ p.number }}</span>
+          <h3>{{ p.title }}</h3>
+          <p>{{ p.text }}</p>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+</section>

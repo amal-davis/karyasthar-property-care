@@ -1,0 +1,28 @@
+{% load static %}
+<section class="page-hero page-hero--contact" aria-labelledby="page-title">
+  <img class="page-hero-media"
+       src="{% static 'images/contact/contact-hero-1920.webp' %}"
+       srcset="{% static 'images/contact/contact-hero-960.webp' %} 960w, {% static 'images/contact/contact-hero-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1610" fetchpriority="high" decoding="async"
+       alt="A modern home with timber cladding and a neatly kept front lawn">
+  <div class="page-hero-shade" aria-hidden="true"></div>
+
+  <div class="container-xl page-hero-inner">
+    <nav class="breadcrumb page-anim" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><span aria-current="page">Contact Us</span></li>
+      </ol>
+    </nav>
+
+    <div class="page-hero-content">
+      <p class="eyebrow eyebrow--light page-anim" style="--anim-delay: 0.15s">Contact Us</p>
+      <h1 class="page-hero-title page-anim" id="page-title" style="--anim-delay: 0.28s">Let's Take Care of Your Home, Together.</h1>
+      <p class="page-hero-lead page-anim" style="--anim-delay: 0.44s">Whether you're living abroad or away from your property in Kerala, our team is here to help with your home maintenance needs.</p>
+      <div class="page-hero-actions page-anim" style="--anim-delay: 0.6s">
+        <a class="btn btn-light btn-lg" href="#enquiry-form">Send an Enquiry <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+        <a class="btn btn-ghost-light btn-lg" href="#contact-options">Ways to Reach Us</a>
+      </div>
+    </div>
+  </div>
+</section>

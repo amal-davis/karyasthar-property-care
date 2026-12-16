@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_head %}
+  {# Preload the hero image so it paints first #}
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="{% static 'images/hero/hero-villa-960.webp' %} 960w, {% static 'images/hero/hero-villa-1920.webp' %} 1920w"
+        imagesizes="100vw" fetchpriority="high">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "HomeAndConstructionBusiness",
+    "name": "Karyasthar Property Care",
+    "description": "Home maintenance and property care in Thiruvananthapuram, Kerala.",
+    "url": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}",
+    "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo/karyasthar-logo.png' %}",
+    "image": "{{ request.scheme }}://{{ request.get_host }}{% static 'images/hero/hero-villa-1920.webp' %}",
+    "areaServed": "Thiruvananthapuram, Kerala, India",
+    "address": {"@type": "PostalAddress", "addressLocality": "Thiruvananthapuram", "addressRegion": "Kerala", "addressCountry": "IN"}
+  }
+  </script>
+{% endblock %}
+
+{% block body_class %}page-home{% endblock %}
+
+{% block content %}
+  {% include 'sections/hero.html' %}
+  {% include 'sections/intro.html' %}
+  {% include 'sections/services.html' %}
+  {% include 'sections/how_it_works.html' %}
+  {% include 'sections/why_us.html' %}
+  {% include 'sections/story.html' %}
+  {% include 'sections/service_area.html' %}
+  {% include 'sections/testimonials.html' %}
+  {% include 'sections/faq.html' %}
+  {% include 'sections/cta.html' %}
+  {% include 'sections/enquiry.html' %}
+
+  {# Mobile-only sticky enquiry bar #}
+  <div class="mobile-cta" data-mobile-cta aria-hidden="true">
+    <a class="btn btn-primary" href="#enquiry" tabindex="-1">Request a Service</a>
+    <a class="mobile-cta-contact" href="#contact" tabindex="-1" aria-label="Contact details">
+      <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+    </a>
+  </div>
+{% endblock %}

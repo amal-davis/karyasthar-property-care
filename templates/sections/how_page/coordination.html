@@ -1,0 +1,23 @@
+<section class="section how-coord" id="service-coordination" aria-labelledby="coord-title">
+  <div class="container-xl">
+    <div class="row gx-lg-5 gy-4 align-items-end how-coord-head">
+      <div class="col-lg-6">
+        <p class="eyebrow eyebrow--light" data-reveal>Service Coordination</p>
+        <h2 class="section-title" id="coord-title" data-reveal>Clear Communication at Every Stage.</h2>
+      </div>
+      <div class="col-lg-6">
+        <p class="how-coord-lead" data-reveal>Good property maintenance starts with understanding the homeowner's expectations. We believe in discussing the requirements, explaining the proposed work and keeping communication clear throughout the coordination process.</p>
+      </div>
+    </div>
+
+    <ol class="coord-points coord-points--{{ coordination_points|length }}">
+      {% for p in coordination_points %}
+      <li class="coord-point" data-reveal style="--reveal-delay: {% cycle '0s' '0.12s' '0.24s' '0.36s' %}">
+        <span class="coord-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ p.icon }}"></use></svg></span>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.text }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

@@ -1,0 +1,37 @@
+{# Illustrative map of the proposed service areas. Shared by the homepage and the Contact page. #}
+        <figure class="area-map"{% if not nested %} data-reveal{% endif %}>
+          <svg viewBox="0 0 520 440" role="img" aria-labelledby="map-title map-desc">
+            <title id="map-title">Illustrative map of proposed service areas</title>
+            <desc id="map-desc">A simplified map of Thiruvananthapuram showing {% for area in service_areas %}{{ area.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Not to scale.</desc>
+            <defs>
+              <pattern id="map-grid" width="26" height="26" patternUnits="userSpaceOnUse">
+                <path d="M26 0H0v26" fill="none" class="map-grid-line"/>
+              </pattern>
+            </defs>
+            <rect width="520" height="440" class="map-land"/>
+            <rect width="520" height="440" fill="url(#map-grid)"/>
+            {# Coastline (west) and sea #}
+            <path class="map-sea" d="M0 0h18c10 60 30 120 58 190s70 150 110 250H0z"/>
+            <path class="map-coast" d="M18 0c10 60 30 120 58 190s70 150 110 250"/>
+            {# Simplified arterial roads #}
+            <path class="map-road" d="M112 78C180 108 220 128 250 142s52 52 68 84 50 60 58 74 0 70-20 140"/>
+            <path class="map-road" d="M250 142c60-10 110 20 150 62s60 70 120 90"/>
+            <path class="map-road map-road--minor" d="M318 226c30-6 60-14 82-22M318 226c20 30 40 52 58 74M60 300c90-20 180-40 258-74"/>
+            {# Coverage halo #}
+            <circle cx="300" cy="210" r="168" class="map-halo"/>
+            <text x="44" y="352" class="map-label map-label--sea" transform="rotate(-62 44 352)">Arabian Sea</text>
+            <text x="330" y="404" class="map-label map-label--city">Thiruvananthapuram</text>
+            {% for area in service_areas %}
+            <g class="map-pin" transform="translate({{ area.x }} {{ area.y }})">
+              <circle r="15" class="map-pin-ring"/>
+              <circle r="11" class="map-pin-dot"/>
+              <text y="4" class="map-pin-num">{{ forloop.counter }}</text>
+              <text x="20" y="5" class="map-label">{{ area.name }}</text>
+            </g>
+            {% endfor %}
+          </svg>
+          <figcaption class="area-map-caption">
+            <span>Illustrative map, not to scale</span>
+            <a href="{{ map_links.view }}" target="_blank" rel="noopener">Open Thiruvananthapuram in Google Maps<span class="visually-hidden"> (opens in a new tab)</span></a>
+          </figcaption>
+        </figure>

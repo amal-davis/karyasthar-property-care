@@ -1,0 +1,40 @@
+<section class="section contact-location" id="location" aria-labelledby="location-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-5">
+        <p class="eyebrow" data-reveal>Service Location</p>
+        <h2 class="section-title" id="location-title" data-reveal>Your Local Property Care Partner in Thiruvananthapuram.</h2>
+        <p class="location-lead" data-reveal>Based in Thiruvananthapuram, Karyasthar provides residential property maintenance support to homeowners in its operational service areas.</p>
+
+        <div class="office-card" data-reveal>
+          <span class="office-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-map-pin"></use></svg></span>
+          <div>
+            <span class="contact-label">Office</span>
+            {% if contact.office_address %}
+            <address class="office-address">{{ contact.office_address }}</address>
+            {% else %}
+            <address class="office-address">{{ contact.address_lines|join:", " }}</address>
+            <span class="office-pending">PLACEHOLDER: full office address to be confirmed</span>
+            {% endif %}
+            <a class="link-arrow office-map-link" href="{{ map_links.view }}" target="_blank" rel="noopener">Open in Google Maps <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </div>
+        </div>
+
+        <h3 class="area-heading" data-reveal>Service areas</h3>
+        <ol class="area-list" data-reveal>
+          {% for area in service_areas %}
+          <li><span class="area-num" aria-hidden="true">{{ forloop.counter }}</span>{{ area.name }}</li>
+          {% endfor %}
+        </ol>
+        <p class="placeholder-note" data-reveal>
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          Proposed coverage areas, to be confirmed. Property elsewhere in or around the city? Mention it in your enquiry.
+        </p>
+      </div>
+
+      <div class="col-lg-7">
+        {% include 'partials/google_map.html' %}
+      </div>
+    </div>
+  </div>
+</section>

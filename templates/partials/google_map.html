@@ -1,0 +1,11 @@
+{# Live Google Map of the business location (CONTACT["map_query"]). Shared by the homepage and the Contact page. #}
+        <figure class="area-map map-embed"{% if not nested %} data-reveal{% endif %}>
+          <div class="map-embed-frame">
+            <iframe src="{{ map_links.embed }}" title="Google Map of {{ map_links.label }}" loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <figcaption>
+            <span><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> {{ map_links.label }}</span>
+            <a href="{{ map_links.view }}" target="_blank" rel="noopener">Open in Google Maps<span class="visually-hidden"> (opens in a new tab)</span></a>
+          </figcaption>
+        </figure>

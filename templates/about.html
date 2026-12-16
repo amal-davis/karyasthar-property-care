@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About Karyasthar Property Care | Home Maintenance in Thiruvananthapuram{% endblock %}
+{% block meta_description %}Discover Karyasthar Property Care, your local partner for professional home maintenance and property care services in Thiruvananthapuram, Kerala.{% endblock %}
+{% block og_title %}About Karyasthar Property Care{% endblock %}
+{% block og_description %}Your local partner for home maintenance and property care in Thiruvananthapuram, Kerala, for homeowners living near and far.{% endblock %}
+{% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/about/about-hero-1920.webp' %}">
+  <meta property="og:image:alt" content="A modern white home with a pool and tropical planting">{% endblock %}
+{% block body_class %}page-about{% endblock %}
+
+{% block extra_head %}
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="{% static 'images/about/about-hero-960.webp' %} 960w, {% static 'images/about/about-hero-1920.webp' %} 1920w"
+        imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="{% static 'css/pages/about.css' %}?v={{ asset_version }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "name": "About Karyasthar Property Care",
+        "url": "{{ request.build_absolute_uri }}",
+        "description": "Home maintenance and property care in Thiruvananthapuram, Kerala, for homeowners living near and far."
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+          {"@type": "ListItem", "position": 2, "name": "About Us", "item": "{{ request.build_absolute_uri }}"}
+        ]
+      }
+    ]
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+  {% include 'sections/about/hero.html' %}
+  {% include 'sections/about/who_we_are.html' %}
+  {% include 'sections/about/problem.html' %}
+  {% include 'sections/about/approach.html' %}
+  {% include 'sections/about/mission_vision.html' %}
+  {% include 'sections/about/why_choose.html' %}
+  {% include 'sections/about/commitment.html' %}
+  {% include 'sections/about/cta.html' %}
+{% endblock %}

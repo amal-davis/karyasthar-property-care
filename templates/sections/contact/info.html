@@ -1,0 +1,60 @@
+<section class="section contact-info" id="contact-options" aria-labelledby="info-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Get in Touch</p>
+        <h2 class="section-title" id="info-title" data-reveal>Let's Start a Conversation.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>Have questions about maintaining your property in Thiruvananthapuram? Get in touch with our team. We're here to understand your requirements and help you find the right property care solution.</p>
+      </div>
+    </div>
+
+    <ul class="contact-cards">
+      {# 1. Call #}
+      <li data-reveal>
+        {% if contact.phone_href %}<a class="contact-card" href="{{ contact.phone_href }}">{% else %}<div class="contact-card is-pending">{% endif %}
+          <span class="contact-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-phone"></use></svg></span>
+          <span class="contact-card-label">Call Us</span>
+          <span class="contact-card-value">{{ contact.phone_display }}</span>
+          {% if contact.phone_href %}<span class="contact-card-action">Call now <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+          {% else %}<span class="contact-card-pending">Number to be confirmed</span>{% endif %}
+        {% if contact.phone_href %}</a>{% else %}</div>{% endif %}
+      </li>
+      {# 2. WhatsApp #}
+      <li data-reveal>
+        {% if whatsapp_chat_url %}<a class="contact-card contact-card--whatsapp" href="{{ whatsapp_chat_url }}" target="_blank" rel="noopener">{% else %}<div class="contact-card contact-card--whatsapp is-pending">{% endif %}
+          <span class="contact-card-icon" aria-hidden="true"><svg class="icon-brand"><use href="#b-whatsapp"></use></svg></span>
+          <span class="contact-card-label">WhatsApp</span>
+          <span class="contact-card-value">{{ contact.whatsapp_display }}</span>
+          {% if whatsapp_chat_url %}<span class="contact-card-action">Start a chat <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="visually-hidden"> (opens in a new tab)</span></span>
+          {% else %}<span class="contact-card-pending">Number to be confirmed</span>{% endif %}
+        {% if whatsapp_chat_url %}</a>{% else %}</div>{% endif %}
+      </li>
+      {# 3. Email #}
+      <li data-reveal>
+        {% if not contact.is_placeholder %}<a class="contact-card" href="mailto:{{ contact.email }}">{% else %}<div class="contact-card is-pending">{% endif %}
+          <span class="contact-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-mail"></use></svg></span>
+          <span class="contact-card-label">Email Us</span>
+          <span class="contact-card-value">{{ contact.email }}</span>
+          {% if not contact.is_placeholder %}<span class="contact-card-action">Send an email <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+          {% else %}<span class="contact-card-pending">Email to be confirmed</span>{% endif %}
+        {% if not contact.is_placeholder %}</a>{% else %}</div>{% endif %}
+      </li>
+      {# 4. Visit #}
+      <li data-reveal>
+        <a class="contact-card" href="{{ map_links.view }}" target="_blank" rel="noopener">
+          <span class="contact-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-map-pin"></use></svg></span>
+          <span class="contact-card-label">Visit Us</span>
+          <span class="contact-card-value">{% if contact.office_address %}{{ contact.office_address }}{% else %}{{ contact.address_lines|join:", " }}{% endif %}</span>
+          {% if not contact.office_address %}<span class="contact-card-pending contact-card-pending--inline">Office address to be confirmed</span>{% endif %}
+          <span class="contact-card-action">View on Google Maps <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg><span class="visually-hidden"> (opens in a new tab)</span></span>
+        </a>
+      </li>
+    </ul>
+
+    {% if contact.is_placeholder or not whatsapp_chat_url %}
+    <p class="placeholder-note" data-reveal><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg> Contact details are placeholders until the official phone number, WhatsApp number, email and office address are confirmed. Meanwhile, you can send your enquiry using the form below.</p>
+    {% endif %}
+  </div>
+</section>

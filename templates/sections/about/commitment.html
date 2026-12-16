@@ -1,0 +1,21 @@
+{% load static %}
+<section class="section about-commitment" id="our-commitment" aria-labelledby="commitment-title">
+  <div class="container-xl">
+    <div class="commitment">
+      <figure class="commitment-media about-media" data-reveal>
+        <div class="about-media-frame">
+          <img src="{% static 'images/about/commitment-1200.webp' %}"
+               srcset="{% static 'images/about/commitment-640.webp' %} 640w, {% static 'images/about/commitment-1200.webp' %} 1200w"
+               sizes="(min-width: 992px) 62vw, 100vw" width="1200" height="800" loading="lazy" decoding="async"
+               alt="A warm, comfortable living room with a sofa, cushions and soft lamplight">
+        </div>
+      </figure>
+      <div class="commitment-panel" data-reveal>
+        <p class="eyebrow">Our Commitment</p>
+        <h2 class="commitment-title" id="commitment-title">We Understand What Your Home Means to You.</h2>
+        <p class="commitment-text">Your home is more than a building. It holds memories, comfort and a sense of belonging. Our commitment is to help you maintain that space with the care and attention it deserves.</p>
+        <p class="commitment-sign"><span lang="ml">കാര്യസ്ഥർ</span> <span aria-hidden="true">·</span> Karyasthar Property Care</p>
+      </div>
+    </div>
+  </div>
+</section>

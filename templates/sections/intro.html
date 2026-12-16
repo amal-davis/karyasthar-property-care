@@ -1,0 +1,49 @@
+{% load static %}
+<section class="section intro" id="about" aria-labelledby="about-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-6">
+        <figure class="intro-media" data-reveal>
+          <img src="{% static 'images/sections/intro-house-1200.webp' %}"
+               srcset="{% static 'images/sections/intro-house-640.webp' %} 640w, {% static 'images/sections/intro-house-1200.webp' %} 1200w"
+               sizes="(min-width: 992px) 46vw, 100vw" width="1200" height="800" loading="lazy" decoding="async"
+               alt="A white two-storey home with a wide verandah, tropical plants and palm trees">
+          <figcaption class="intro-note">
+            <span class="intro-note-kicker"><span lang="ml">കാര്യസ്ഥർ</span> · <em>Karyasthar</em></span>
+            <span>The trusted steward who looked after a family's home and affairs.</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="intro-copy">
+          <p class="eyebrow" data-reveal>About Karyasthar</p>
+          <h2 class="section-title" id="about-title" data-reveal>Your Home Deserves Care, Even When You're Away.</h2>
+          <p class="lead-text" data-reveal>For many Malayali families living abroad, the house back home holds years of memories, and it often stands empty for months at a time.</p>
+
+          <ul class="concern-list" data-reveal>
+            <li>
+              <h3>Months without anyone home</h3>
+              <p>Closed houses gather dust, damp and wear long before anyone notices.</p>
+            </li>
+            <li>
+              <h3>Small problems grow quietly</h3>
+              <p>A dripping tap or blocked drain left for a season can turn into a costly repair.</p>
+            </li>
+            <li>
+              <h3>Regular care keeps it ready</h3>
+              <p>Routine cleaning and inspection keep the home fresh, safe and ready for your return.</p>
+            </li>
+            <li>
+              <h3>Someone reliable, locally</h3>
+              <p>A dependable team on the ground means no more relying on relatives or neighbours.</p>
+            </li>
+          </ul>
+
+          <p data-reveal>Karyasthar is your local property care partner in Thiruvananthapuram. Like the trusted <em>Karyasthar</em> who once managed a family's affairs, we look after your home on your behalf. We arrange maintenance, coordinate skilled workers and keep you informed.</p>
+          <a class="btn btn-outline" href="{% url 'about' %}" data-reveal>Discover Karyasthar <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

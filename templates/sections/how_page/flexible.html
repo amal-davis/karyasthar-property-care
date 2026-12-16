@@ -1,0 +1,27 @@
+<section class="section how-flex" id="flexible-requirements" aria-labelledby="flex-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Flexible Property Care Requirements</p>
+        <h2 class="section-title" id="flex-title" data-reveal>Different Homes. Different Maintenance Needs.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>Every property has its own requirements. Some homeowners need help with a specific repair, while others may prefer to discuss regular property maintenance.</p>
+        <p>Karyasthar allows homeowners to enquire about different maintenance requirements and discuss suitable arrangements with the team.</p>
+      </div>
+    </div>
+
+    <ul class="flex-options">
+      {% for o in flex_options %}
+      <li class="flex-option" data-reveal style="--reveal-delay: {% cycle '0s' '0.1s' '0.2s' %}">
+        <span class="flex-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ o.icon }}"></use></svg></span>
+        <h3>{{ o.title }}</h3>
+        <p>{{ o.text }}</p>
+        <p class="flex-example"><span>For example</span>{{ o.example }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <p class="flex-note" data-reveal><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg> These are enquiry preferences, not subscription plans. There are no online payments, automatic bookings or recurring billing. Every arrangement is agreed directly with our team.</p>
+  </div>
+</section>

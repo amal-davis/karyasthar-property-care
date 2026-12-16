@@ -1,0 +1,25 @@
+<section class="section why" id="why-us" aria-labelledby="why-title">
+  <div class="container-xl">
+    <div class="row gx-lg-5 gy-5">
+      <div class="col-lg-4">
+        <div class="why-intro">
+          <p class="eyebrow" data-reveal>Why Choose Karyasthar</p>
+          <h2 class="section-title" id="why-title" data-reveal>Reliable Care. Complete Peace of Mind.</h2>
+          <p data-reveal>Looking after a home from thousands of miles away should not depend on favours. Karyasthar gives you one dependable local contact for the care your property needs.</p>
+          <a class="btn btn-primary" href="#enquiry" data-reveal>Request a Service</a>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <ul class="reason-grid">
+          {% for reason in reasons %}
+          <li class="reason" data-reveal>
+            <span class="reason-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ reason.icon }}"></use></svg></span>
+            <h3>{{ reason.title }}</h3>
+            <p>{{ reason.text }}</p>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

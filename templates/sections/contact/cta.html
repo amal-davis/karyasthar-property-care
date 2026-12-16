@@ -1,0 +1,16 @@
+{% load static %}
+<section class="cta-band cta-band--page cta-band--spaced" id="get-started" aria-labelledby="contact-cta-title">
+  <img class="cta-media" src="{% static 'images/contact/contact-cta-1200.webp' %}"
+       srcset="{% static 'images/contact/contact-cta-640.webp' %} 640w, {% static 'images/contact/contact-cta-1200.webp' %} 1200w, {% static 'images/contact/contact-cta-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1274" loading="lazy" decoding="async" alt="">
+  <div class="cta-shade" aria-hidden="true"></div>
+  <div class="container-xl cta-inner">
+    <p class="eyebrow eyebrow--light" data-reveal>Get Started</p>
+    <h2 class="cta-title" id="contact-cta-title" data-reveal>Your Home Deserves the Right Care.</h2>
+    <p class="cta-text" data-reveal>Wherever you are, let us help you take care of your home in Kerala.</p>
+    <div class="cta-actions" data-reveal>
+      <a class="btn btn-light btn-lg" href="#enquiry-form">Request a Service <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      <a class="btn btn-ghost-light btn-lg" href="{% url 'services' %}">Explore Our Services</a>
+    </div>
+  </div>
+</section>

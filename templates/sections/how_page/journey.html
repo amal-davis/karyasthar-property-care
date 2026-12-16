@@ -1,0 +1,34 @@
+{% load static %}
+<section class="section section--white how-journey" id="the-process" aria-labelledby="journey-title">
+  <div class="container-xl">
+    <div class="how-journey-head">
+      <p class="eyebrow" data-reveal>The Customer Journey</p>
+      <h2 class="section-title" id="journey-title" data-reveal>Four Simple Steps to Better Property Care.</h2>
+      <p data-reveal>Getting the maintenance support your property needs starts with a simple conversation.</p>
+    </div>
+
+    <ol class="journey" data-reveal>
+      {% for s in steps %}
+      <li class="journey-step" style="--i: {{ forloop.counter0 }}">
+        <div class="journey-node" aria-hidden="true"><span>{{ s.number }}</span></div>
+        <div class="journey-body">
+          <figure class="journey-media">
+            <img src="{% static s.image|add:'-640.webp' %}"
+                 srcset="{% static s.image|add:'-640.webp' %} 640w, {% static s.image|add:'-1200.webp' %} 1200w"
+                 sizes="(min-width: 992px) 23vw, (min-width: 576px) 70vw, 82vw" width="640" height="480" loading="lazy" decoding="async"
+                 alt="{{ s.alt }}">
+          </figure>
+          <p class="journey-label">Step {{ s.number }}</p>
+          <h3 class="journey-title">{{ s.title }}</h3>
+          <p class="journey-text">{{ s.text }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+
+    <div class="journey-cta" data-reveal>
+      <a class="btn btn-primary btn-lg" href="{% url 'contact' %}#enquiry-form">Start With Step One <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      <p>No sign-ups, subscriptions or online payments.</p>
+    </div>
+  </div>
+</section>

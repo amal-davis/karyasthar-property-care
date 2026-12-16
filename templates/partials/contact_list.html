@@ -1,0 +1,28 @@
+{# Reusable contact list. Placeholder values render as text, not live links. #}
+<ul class="contact-list contact-list--{{ variant|default:'default' }}">
+  <li>
+    <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
+    <div><span class="contact-label">Phone</span>
+      {% if contact.phone_href %}<a href="{{ contact.phone_href }}">{{ contact.phone_display }}</a>{% else %}<span class="contact-value is-placeholder">{{ contact.phone_display }}</span>{% endif %}
+    </div>
+  </li>
+  <li>
+    <svg class="icon icon-brand" aria-hidden="true"><use href="#b-whatsapp"></use></svg>
+    <div><span class="contact-label">WhatsApp</span>
+      {% if contact.whatsapp_href %}<a href="{{ contact.whatsapp_href }}" target="_blank" rel="noopener">{{ contact.whatsapp_display }}</a>{% else %}<span class="contact-value is-placeholder">{{ contact.whatsapp_display }}</span>{% endif %}
+    </div>
+  </li>
+  <li>
+    <svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg>
+    <div><span class="contact-label">Email</span>
+      {% if contact.is_placeholder %}<span class="contact-value is-placeholder">{{ contact.email }}</span>{% else %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% endif %}
+    </div>
+  </li>
+  <li>
+    <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg>
+    <div><span class="contact-label">Location</span>
+      <a href="{{ map_links.view }}" target="_blank" rel="noopener">{{ contact.address_lines|join:", " }}<span class="visually-hidden"> (view on Google Maps, opens in a new tab)</span></a>
+    </div>
+  </li>
+</ul>
+{% if contact.is_placeholder %}<p class="placeholder-note">Contact details are placeholders until the official numbers and email are confirmed.</p>{% endif %}

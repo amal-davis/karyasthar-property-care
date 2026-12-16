@@ -1,0 +1,33 @@
+<section class="section svc-area" id="service-area" aria-labelledby="area-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-5">
+        <p class="eyebrow" data-reveal>Service Area</p>
+        <h2 class="section-title" id="area-title" data-reveal>Local Property Care in Thiruvananthapuram.</h2>
+        <p class="lead-text" data-reveal>Based in Thiruvananthapuram, Karyasthar provides residential property maintenance support within its operational service areas.</p>
+
+        {% if areas_confirmed and service_areas %}
+        <h3 class="svc-area-subtitle" data-reveal>Areas we currently cover</h3>
+        <ul class="area-list" data-reveal>
+          {% for area in service_areas %}
+          <li><span class="area-num" aria-hidden="true">{{ forloop.counter }}</span>{{ area.name }}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="svc-area-note" data-reveal>
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div>
+            <strong>Coverage areas are being finalised.</strong>
+            <p>Tell us where your property is located in your enquiry, and our team will confirm whether we can help.</p>
+          </div>
+        </div>
+        {% endif %}
+
+        <a class="link-arrow" href="{% url 'contact' %}#enquiry-form" data-reveal>Ask about your area <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      </div>
+      <div class="col-lg-7">
+        {% include 'partials/google_map.html' %}
+      </div>
+    </div>
+  </div>
+</section>

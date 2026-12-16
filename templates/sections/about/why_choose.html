@@ -1,0 +1,23 @@
+<section class="section section--white about-values" id="why-karyasthar" aria-labelledby="values-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Why Choose Karyasthar</p>
+        <h2 class="section-title" id="values-title" data-reveal>Reliable Care. Complete Peace of Mind.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>What you can expect when you trust us with your home in Thiruvananthapuram.</p>
+      </div>
+    </div>
+
+    <ul class="value-grid">
+      {% for value in values %}
+      <li class="value" data-reveal>
+        <span class="value-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ value.icon }}"></use></svg></span>
+        <h3>{{ value.title }}</h3>
+        <p>{{ value.text }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

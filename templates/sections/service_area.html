@@ -1,0 +1,41 @@
+<section class="section area" id="service-area" aria-labelledby="area-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-5">
+        <p class="eyebrow" data-reveal>Service Area</p>
+        <h2 class="section-title" id="area-title" data-reveal>Your Local Property Care Partner in Thiruvananthapuram.</h2>
+        <p data-reveal>Karyasthar is based in Thiruvananthapuram. Being local means we understand the city's homes, the monsoon and what a house here needs to stay in good condition.</p>
+
+        <ol class="area-list" data-reveal>
+          {% for area in service_areas %}
+          <li><span class="area-num" aria-hidden="true">{{ forloop.counter }}</span>{{ area.name }}</li>
+          {% endfor %}
+        </ol>
+        <p class="placeholder-note" data-reveal>
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          Proposed coverage areas, to be confirmed. Property elsewhere in or around the city? Ask us.
+        </p>
+        <a class="btn btn-outline" href="#enquiry" data-reveal>Ask about your area <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="map-switch" data-tabs data-reveal>
+          <div class="map-tabs" role="tablist" aria-label="Choose a map">
+            <button class="map-tab" type="button" role="tab" id="map-tab-google" aria-selected="true" aria-controls="map-panel-google">
+              <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> Google Map
+            </button>
+            <button class="map-tab" type="button" role="tab" id="map-tab-areas" aria-selected="false" aria-controls="map-panel-areas" tabindex="-1">
+              <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg> Service areas
+            </button>
+          </div>
+          <div class="map-panel" role="tabpanel" id="map-panel-google" aria-labelledby="map-tab-google">
+            {% include 'partials/google_map.html' with nested=True %}
+          </div>
+          <div class="map-panel" role="tabpanel" id="map-panel-areas" aria-labelledby="map-tab-areas" hidden>
+            {% include 'partials/service_area_map.html' with nested=True %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

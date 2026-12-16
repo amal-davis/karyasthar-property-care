@@ -1,0 +1,38 @@
+{% load static %}
+<section class="section svc-details" id="service-details" aria-labelledby="details-title">
+  <div class="container-xl">
+    <div class="svc-details-head">
+      <p class="eyebrow" data-reveal>Service Details</p>
+      <h2 class="section-title" id="details-title" data-reveal>A Closer Look at Each Service.</h2>
+      <p data-reveal>Examples of the work we can help with. Every job is discussed with you first, and the scope and estimated cost are agreed before work begins.</p>
+    </div>
+
+    {% for s in catalogue %}
+    <article class="svc-detail{% if forloop.counter|divisibleby:2 %} svc-detail--flip{% endif %}" id="{{ s.slug }}" aria-labelledby="{{ s.slug }}-title">
+      <figure class="svc-detail-media svc-media" data-reveal>
+        <div class="svc-media-frame">
+          <img src="{% static s.detail_image|add:'-1200.webp' %}"
+               srcset="{% static s.detail_image|add:'-640.webp' %} 640w, {% static s.detail_image|add:'-1200.webp' %} 1200w"
+               sizes="(min-width: 992px) 50vw, 100vw" width="1200" height="960" loading="lazy" decoding="async" alt="{{ s.detail_alt }}">
+        </div>
+        <span class="svc-detail-num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+      </figure>
+
+      <div class="svc-detail-copy">
+        <p class="svc-detail-label" data-reveal><svg class="icon" aria-hidden="true"><use href="#i-{{ s.icon }}"></use></svg> Service {{ forloop.counter|stringformat:"02d" }}</p>
+        <h3 class="svc-detail-title" id="{{ s.slug }}-title" data-reveal>{{ s.title }}</h3>
+        <p class="svc-detail-intro" data-reveal>{{ s.intro }}</p>
+        <h4 class="svc-detail-list-title" data-reveal>Examples of what we can help with</h4>
+        <ul class="svc-activities" data-reveal>
+          {% for activity in s.activities %}
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>{{ activity }}</li>
+          {% endfor %}
+        </ul>
+        <div class="svc-detail-actions" data-reveal>
+          <a class="btn btn-primary" href="{% url 'contact' %}?service={{ s.enquiry_value }}#enquiry-form">Request This Service<span class="visually-hidden">: {{ s.title }}</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>

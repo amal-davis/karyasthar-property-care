@@ -1,0 +1,31 @@
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="container-xl">
+    <div class="row gx-lg-5 gy-5">
+      <div class="col-lg-5">
+        <div class="faq-intro">
+          <p class="eyebrow" data-reveal>FAQ</p>
+          <h2 class="section-title" id="faq-title" data-reveal>Frequently Asked Questions.</h2>
+          <p data-reveal>Can't find what you're looking for? Send us your question with an enquiry and our team will get back to you.</p>
+          <a class="link-arrow" href="#contact" data-reveal>Contact our team <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="accordion" data-accordion>
+          {% for faq in faqs %}
+          <div class="accordion-item" data-reveal>
+            <h3 class="accordion-heading">
+              <button class="accordion-trigger" type="button" id="faq-q{{ forloop.counter }}" aria-expanded="false" aria-controls="faq-a{{ forloop.counter }}">
+                <span>{{ faq.question }}</span>
+                <span class="accordion-icon" aria-hidden="true"></span>
+              </button>
+            </h3>
+            <div class="accordion-panel" id="faq-a{{ forloop.counter }}" role="region" aria-labelledby="faq-q{{ forloop.counter }}" hidden>
+              <p>{{ faq.answer }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

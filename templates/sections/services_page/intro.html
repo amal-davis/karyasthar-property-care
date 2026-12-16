@@ -1,0 +1,38 @@
+{% load static %}
+<section class="section svc-intro" id="overview" aria-labelledby="intro-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-6">
+        <figure class="svc-intro-media svc-media" data-reveal>
+          <div class="svc-media-frame">
+            <img src="{% static 'images/services-page/services-intro-1200.webp' %}"
+                 srcset="{% static 'images/services-page/services-intro-640.webp' %} 640w, {% static 'images/services-page/services-intro-1200.webp' %} 1200w"
+                 sizes="(min-width: 992px) 46vw, 100vw" width="1200" height="1500" loading="lazy" decoding="async"
+                 alt="A large family home with a wraparound porch and a well-kept lawn">
+          </div>
+          <figcaption class="svc-intro-badge">
+            <span class="svc-intro-badge-num">6</span>
+            <span>service categories,<br>one point of contact</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="svc-intro-copy">
+          <p class="eyebrow" data-reveal>Introduction</p>
+          <h2 class="section-title" id="intro-title" data-reveal>Everything Your Home Needs, All in One Place.</h2>
+          <p class="lead-text" data-reveal>Maintaining a home requires attention to many different details. From plumbing and electrical systems to cleaning, repairs and outdoor maintenance, every part of your property deserves proper care.</p>
+          <p data-reveal>Karyasthar brings essential home maintenance services together, making it easier for homeowners to look after their properties, even when they are living far away.</p>
+
+          <nav class="svc-index" aria-label="Jump to a service" data-reveal>
+            <ul>
+              {% for s in catalogue %}
+              <li><a href="#{{ s.slug }}"><svg class="icon" aria-hidden="true"><use href="#i-{{ s.icon }}"></use></svg>{{ s.title }}</a></li>
+              {% endfor %}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

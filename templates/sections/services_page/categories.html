@@ -1,0 +1,36 @@
+{% load static %}
+<section class="section section--white svc-categories" id="service-categories" aria-labelledby="categories-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Service Categories</p>
+        <h2 class="section-title" id="categories-title" data-reveal>Explore Our Property Care Services.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>Discover the different ways we can help maintain your home.</p>
+      </div>
+    </div>
+
+    <ul class="svc-grid">
+      {% for s in catalogue %}
+      <li class="svc-card" data-reveal style="--reveal-delay: {% cycle '0s' '0.1s' '0.2s' %}">
+        <a class="svc-card-media" href="#{{ s.slug }}" tabindex="-1" aria-hidden="true">
+          <img src="{% static s.card_image|add:'-640.webp' %}"
+               srcset="{% static s.card_image|add:'-640.webp' %} 640w, {% static s.card_image|add:'-1200.webp' %} 1200w"
+               sizes="(min-width: 992px) 30vw, (min-width: 576px) 46vw, 100vw" width="640" height="427" loading="lazy" decoding="async" alt="{{ s.card_alt }}">
+          <span class="svc-card-num">{{ forloop.counter|stringformat:"02d" }}</span>
+        </a>
+        <div class="svc-card-body">
+          <span class="svc-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ s.icon }}"></use></svg></span>
+          <h3 class="svc-card-title"><a href="#{{ s.slug }}">{{ s.title }}</a></h3>
+          <p>{{ s.summary }}</p>
+          <div class="svc-card-actions">
+            <a class="svc-card-request" href="{% url 'contact' %}?service={{ s.enquiry_value }}#enquiry-form">Request This Service<span class="visually-hidden">: {{ s.title }}</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+            <a class="svc-card-more" href="#{{ s.slug }}">Details<span class="visually-hidden"> about {{ s.title }}</span></a>
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

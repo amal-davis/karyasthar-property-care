@@ -1,0 +1,36 @@
+{% load static %}
+<section class="section section--white svc-why" id="why-maintenance" aria-labelledby="why-maintenance-title">
+  <div class="container-xl">
+    <div class="row gx-lg-5 gy-5">
+      <div class="col-lg-5">
+        <div class="svc-why-intro">
+          <p class="eyebrow" data-reveal>Why It Matters</p>
+          <h2 class="section-title" id="why-maintenance-title" data-reveal>Small Maintenance Today. Better Care for Tomorrow.</h2>
+          <p class="lead-text" data-reveal>A home that is lived in gets noticed every day. A home that stays closed while its owners are away does not.</p>
+          <p data-reveal>Regular maintenance gives a property the steady attention it needs. It cannot prevent every problem, but it makes a real difference to how a home holds up over time.</p>
+          <figure class="svc-why-media svc-media" data-reveal>
+            <div class="svc-media-frame">
+              <img src="{% static 'images/services-page/maintenance-1200.webp' %}"
+                   srcset="{% static 'images/services-page/maintenance-640.webp' %} 640w, {% static 'images/services-page/maintenance-1200.webp' %} 1200w"
+                   sizes="(min-width: 992px) 38vw, 100vw" width="1200" height="1500" loading="lazy" decoding="async"
+                   alt="A clean, bright bathroom with a freestanding bathtub and fresh plants">
+            </div>
+          </figure>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <ol class="svc-reasons">
+          {% for r in maintenance_reasons %}
+          <li class="svc-reason" data-reveal>
+            <span class="svc-reason-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ r.icon }}"></use></svg></span>
+            <div>
+              <h3>{{ r.title }}</h3>
+              <p>{{ r.text }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

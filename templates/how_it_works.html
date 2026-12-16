@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}How Our Property Care Service Works | Karyasthar{% endblock %}
+{% block meta_description %}Discover how Karyasthar makes property maintenance simple for homeowners in Thiruvananthapuram, from your first enquiry to coordinating home maintenance services.{% endblock %}
+{% block og_title %}How Our Property Care Service Works | Karyasthar{% endblock %}
+{% block og_description %}Four simple steps from your first enquiry to coordinated home maintenance in Thiruvananthapuram, wherever you live.{% endblock %}
+{% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/how/how-hero-1920.webp' %}">
+  <meta property="og:image:alt" content="A modern home with large windows and a lawn at dusk">{% endblock %}
+{% block body_class %}page-how{% endblock %}
+
+{% block extra_head %}
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="{% static 'images/how/how-hero-960.webp' %} 960w, {% static 'images/how/how-hero-1920.webp' %} 1920w"
+        imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="{% static 'css/pages/how.css' %}?v={{ asset_version }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "HowTo",
+        "name": "How to request property maintenance from Karyasthar",
+        "description": "From your first enquiry to coordinated home maintenance in Thiruvananthapuram.",
+        "step": [{% for s in steps %}
+          {"@type": "HowToStep", "position": {{ forloop.counter }}, "name": "{{ s.title|escapejs }}", "text": "{{ s.text|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [{% for faq in faqs %}
+          {"@type": "Question", "name": "{{ faq.question|escapejs }}", "acceptedAnswer": {"@type": "Answer", "text": "{{ faq.answer|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+          {"@type": "ListItem", "position": 2, "name": "How It Works", "item": "{{ request.build_absolute_uri }}"}
+        ]
+      }
+    ]
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+  {% include 'sections/how_page/hero.html' %}
+  {% include 'sections/how_page/intro.html' %}
+  {% include 'sections/how_page/journey.html' %}
+  {% include 'sections/how_page/closer.html' %}
+  {% include 'sections/how_page/abroad.html' %}
+  {% include 'sections/how_page/coordination.html' %}
+  {% include 'sections/how_page/flexible.html' %}
+  {% include 'sections/how_page/faq.html' %}
+  {% include 'sections/how_page/cta.html' %}
+{% endblock %}

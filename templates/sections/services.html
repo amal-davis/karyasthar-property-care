@@ -1,0 +1,21 @@
+{% load static %}
+<section class="section section--white services" id="services" aria-labelledby="services-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Our Services</p>
+        <h2 class="section-title" id="services-title" data-reveal>Complete Home Care Under One Roof.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>From everyday repairs to regular property upkeep, we help keep your home safe, clean and well maintained.</p>
+        <a class="link-arrow" href="#enquiry">Request a service <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      </div>
+    </div>
+
+    <div class="services-grid">
+      {% for service in services %}
+        {% include 'partials/service_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>

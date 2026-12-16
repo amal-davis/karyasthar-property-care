@@ -1,0 +1,37 @@
+{% load static %}
+<section class="section section--white story" id="story" aria-labelledby="story-title">
+  <div class="container-xl">
+    <div class="story-grid">
+      <div class="story-copy">
+        <p class="eyebrow" data-reveal>Home, Looked After</p>
+        <h2 class="section-title" id="story-title" data-reveal>Because Your Home Is More Than Just a Property.</h2>
+        <p class="lead-text" data-reveal>Whether you are thousands of miles away or simply too busy to manage everyday maintenance, Karyasthar helps you care for the place you call home.</p>
+        <p data-reveal>It is the house you grew up in, the one you built for your family, the place you return to every vacation. It deserves to feel lived-in and welcoming, never forgotten.</p>
+      </div>
+
+      <figure class="story-figure story-figure--main" data-reveal>
+        <img src="{% static 'images/sections/story-living-1200.webp' %}"
+             srcset="{% static 'images/sections/story-living-640.webp' %} 640w, {% static 'images/sections/story-living-1200.webp' %} 1200w"
+             sizes="(min-width: 992px) 56vw, 100vw" width="1200" height="900" loading="lazy" decoding="async"
+             alt="A bright, tidy living room with plants, a neutral sofa and natural light">
+        <figcaption>Rooms kept clean, aired and ready</figcaption>
+      </figure>
+
+      <figure class="story-figure story-figure--a" data-reveal>
+        <img src="{% static 'images/sections/story-garden-640.webp' %}"
+             srcset="{% static 'images/sections/story-garden-640.webp' %} 640w, {% static 'images/sections/story-garden-1200.webp' %} 1200w"
+             sizes="(min-width: 992px) 28vw, 100vw" width="640" height="360" loading="lazy" decoding="async"
+             alt="A garden path lined with neatly trimmed hedges and flowering shrubs">
+        <figcaption>Gardens kept in shape</figcaption>
+      </figure>
+
+      <figure class="story-figure story-figure--b" data-reveal>
+        <img src="{% static 'images/sections/kerala-backwaters-640.webp' %}"
+             srcset="{% static 'images/sections/kerala-backwaters-640.webp' %} 640w, {% static 'images/sections/kerala-backwaters-1200.webp' %} 1200w"
+             sizes="(min-width: 992px) 28vw, 100vw" width="640" height="360" loading="lazy" decoding="async"
+             alt="A traditional houseboat on the Kerala backwaters, lined with coconut palms">
+        <figcaption>Kerala, always home</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>

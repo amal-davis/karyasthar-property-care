@@ -1,0 +1,29 @@
+{% load static %}
+<section class="section why-difference" id="the-difference" aria-labelledby="difference-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-6">
+        <figure class="why-difference-media why-media" data-reveal>
+          <div class="why-media-frame">
+            <img src="{% static 'images/why-us/difference-1200.webp' %}"
+                 srcset="{% static 'images/why-us/difference-640.webp' %} 640w, {% static 'images/why-us/difference-1200.webp' %} 1200w"
+                 sizes="(min-width: 992px) 46vw, 100vw" width="1200" height="1500" loading="lazy" decoding="async"
+                 alt="A bright white contemporary villa with a pool and manicured garden">
+          </div>
+        </figure>
+      </div>
+      <div class="col-lg-6">
+        <div class="why-difference-copy">
+          <p class="eyebrow" data-reveal>The Difference We Make</p>
+          <h2 class="section-title" id="difference-title" data-reveal>More Than Maintenance. A Better Way to Care for Your Home.</h2>
+          <p class="lead-text" data-reveal>Owning a property while living away from it comes with responsibilities. Finding reliable assistance, coordinating repairs and ensuring that your home receives regular attention can become challenging.</p>
+          <p data-reveal>Karyasthar aims to simplify these responsibilities by bringing essential property maintenance services together through a convenient local service partner.</p>
+          <p data-reveal>Our approach focuses on understanding your requirements, coordinating the necessary work and helping you maintain your property with greater convenience.</p>
+          <blockquote class="why-pull" data-reveal>
+            <p>One local partner for the everyday care your home needs.</p>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

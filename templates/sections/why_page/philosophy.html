@@ -1,0 +1,25 @@
+<section class="section section--navy process why-philosophy" id="service-philosophy" aria-labelledby="philosophy-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow eyebrow--light" data-reveal>Our Service Philosophy</p>
+        <h2 class="section-title" id="philosophy-title" data-reveal>Care That Begins With Understanding Your Home.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>Four principles guide how we look after every property, from the first conversation to the completed work.</p>
+      </div>
+    </div>
+
+    <ol class="process-steps">
+      {% for step in steps %}
+      <li class="process-step" data-reveal style="--i: {{ forloop.counter0 }}">
+        <span class="process-marker" aria-hidden="true">{{ step.number }}</span>
+        <div class="process-copy">
+          <h3>{{ step.title }}</h3>
+          <p>{{ step.text }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

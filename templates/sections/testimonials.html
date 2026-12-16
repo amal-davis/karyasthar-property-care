@@ -1,0 +1,44 @@
+<section class="section section--white testimonials" id="testimonials" aria-labelledby="testimonials-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Testimonials</p>
+        <h2 class="section-title" id="testimonials-title" data-reveal>Trusted Care for Every Home.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p class="sample-banner"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg> The reviews below are sample placeholders. Verified client testimonials will appear here once available.</p>
+      </div>
+    </div>
+
+    <div class="card-slider" data-card-slider data-reveal role="region" aria-roledescription="carousel" aria-label="Client testimonials">
+      <ul class="testimonial-track" id="testimonial-track" data-slider-track tabindex="0" aria-label="Testimonials. Use the arrow keys, the buttons below or drag to move.">
+        {% for item in testimonials %}
+        <li class="testimonial{% if item.is_sample %} is-sample{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ testimonials|length }}">
+          <figure>
+            {% if item.is_sample %}<span class="sample-tag">Sample</span>{% endif %}
+            <span class="testimonial-mark" aria-hidden="true">&ldquo;</span>
+            <blockquote><p>{{ item.quote }}</p></blockquote>
+            <figcaption>
+              <span class="testimonial-avatar" aria-hidden="true">{{ item.author|first }}</span>
+              <span><strong>{{ item.author }}</strong>{{ item.detail }}</span>
+            </figcaption>
+          </figure>
+        </li>
+        {% endfor %}
+      </ul>
+
+      <div class="card-slider-controls">
+        <div class="card-slider-progress" aria-hidden="true"><span data-slider-bar></span></div>
+        <p class="card-slider-count" data-slider-status aria-live="polite"></p>
+        <div class="card-slider-nav">
+          <button class="card-slider-btn" type="button" data-slider-prev aria-controls="testimonial-track" aria-label="Previous testimonial">
+            <svg class="icon" aria-hidden="true" style="transform: scaleX(-1)"><use href="#i-arrow-right"></use></svg>
+          </button>
+          <button class="card-slider-btn" type="button" data-slider-next aria-controls="testimonial-track" aria-label="Next testimonial">
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
