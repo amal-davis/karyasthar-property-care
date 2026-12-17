@@ -1,0 +1,31 @@
+{% comment %}
+  "Contact Us" section, last on both legal pages. Only confirmed details are shown (see views.legal_contact);
+  until the email and phone are confirmed, visitors are pointed to the Contact page instead.
+{% endcomment %}
+<section class="legal-section legal-contact" id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">Contact Us</h2>
+  <p>{{ intro }}</p>
+  <dl class="legal-contact-list">
+    <div>
+      <dt>Business</dt>
+      <dd>{{ legal_contact.entity }}</dd>
+    </div>
+    {% if legal_contact.person %}<div>
+      <dt>Contact person</dt>
+      <dd>{{ legal_contact.person }}</dd>
+    </div>{% endif %}
+    {% if legal_contact.email %}<div>
+      <dt>Email</dt>
+      <dd><a href="mailto:{{ legal_contact.email }}">{{ legal_contact.email }}</a></dd>
+    </div>{% endif %}
+    {% if legal_contact.phone %}<div>
+      <dt>Phone</dt>
+      <dd><a href="{{ legal_contact.phone_href }}">{{ legal_contact.phone }}</a></dd>
+    </div>{% endif %}
+    <div>
+      <dt>Location</dt>
+      <dd>{% if legal_contact.address %}{{ legal_contact.address }}{% else %}{{ legal_contact.city }}{% endif %}</dd>
+    </div>
+  </dl>
+  <a class="btn btn-primary" href="{% url 'contact' %}">Go to our Contact page <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+</section>

@@ -1,0 +1,54 @@
+<section class="section areas-coverage" id="coverage-map" aria-labelledby="coverage-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-5">
+        <p class="eyebrow" data-reveal>Coverage Map</p>
+        <h2 class="section-title" id="coverage-title" data-reveal>Property Care Across Our Service Network.</h2>
+        <p class="areas-muted" data-reveal>The map shows where Karyasthar is based{% if areas %} and the locations where we currently provide property maintenance support{% else %}. Confirmed service locations will be added to it as they are finalised{% endif %}.</p>
+
+        <ul class="kerala-legend" data-reveal aria-label="Map legend">
+          <li><span class="kerala-key kerala-key--base" aria-hidden="true"></span> Our base: {{ base.name }}</li>
+          {% if areas %}<li><span class="kerala-key kerala-key--area" aria-hidden="true"></span> Confirmed service location</li>{% endif %}
+        </ul>
+
+        {% if areas %}
+        <h3 class="areas-subtitle" data-reveal>Confirmed locations</h3>
+        <ol class="area-list" data-reveal>
+          {% for area in areas %}
+          <li><span class="area-num" aria-hidden="true">{{ forloop.counter }}</span>{{ area.name }}</li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <div class="areas-note" data-reveal>
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <p><strong>Coverage areas are being finalised.</strong> Until they are, no service locations are marked on the map. Ask us about your property's location and we will confirm whether we can help.</p>
+        </div>
+        {% endif %}
+        <a class="link-arrow areas-coverage-link" href="#location-enquiry" data-reveal>Ask about your location <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      </div>
+
+      <div class="col-lg-7">
+        {% if city_areas %}
+        <div class="map-switch areas-map-switch" data-tabs data-reveal>
+          <div class="map-tabs" role="tablist" aria-label="Choose a map">
+            <button class="map-tab" type="button" role="tab" id="map-tab-kerala" aria-selected="true" aria-controls="map-panel-kerala">
+              <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg> Kerala
+            </button>
+            <button class="map-tab" type="button" role="tab" id="map-tab-city" aria-selected="false" aria-controls="map-panel-city" tabindex="-1">
+              <svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> {{ base.name }}
+            </button>
+          </div>
+          <div class="map-panel" role="tabpanel" id="map-panel-kerala" aria-labelledby="map-tab-kerala">
+            {% include 'sections/areas_page/kerala_map.html' with nested=True %}
+          </div>
+          <div class="map-panel" role="tabpanel" id="map-panel-city" aria-labelledby="map-tab-city" hidden>
+            {% include 'partials/service_area_map.html' with nested=True service_areas=city_areas map_title="Illustrative map of confirmed service locations in Thiruvananthapuram" %}
+          </div>
+        </div>
+        {% else %}
+        {% include 'sections/areas_page/kerala_map.html' %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

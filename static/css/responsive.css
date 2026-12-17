@@ -27,6 +27,13 @@
   .intro-note { right: 1rem; }
 }
 
+/* ---------- Small laptop (992-1099): seven nav links plus the CTA need a little less padding to stay on one line ---------- */
+@media (min-width: 992px) and (max-width: 1099.98px) {
+  .header-inner { gap: 0.75rem; }
+  .nav-link { padding-left: 0.42rem; padding-right: 0.42rem; white-space: nowrap; }
+  .nav-link::after { left: 0.42rem; right: 0.42rem; }
+}
+
 /* ---------- Tablet & mobile navigation (< 992) ---------- */
 @media (max-width: 991.98px) {
   :root { --header-h: 76px; }
@@ -66,6 +73,7 @@
   .is-open .nav-list li:nth-child(4) { animation-delay: 0.12s; }
   .is-open .nav-list li:nth-child(5) { animation-delay: 0.16s; }
   .is-open .nav-list li:nth-child(6) { animation-delay: 0.2s; }
+  .is-open .nav-list li:nth-child(7) { animation-delay: 0.24s; }
   .nav-mobile-footer { display: block; padding-top: 2rem; }
   .nav-mobile-note { margin: 1rem 0 0; font-size: 0.88rem; color: var(--muted); text-align: center; }
   body.nav-open { overflow: hidden; }

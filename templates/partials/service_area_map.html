@@ -1,7 +1,8 @@
-{# Illustrative map of the proposed service areas. Shared by the homepage and the Contact page. #}
+{% comment %} Illustrative map of service areas. Shared by the homepage, Contact page and Service Areas page.
+   Optional: map_title (defaults to "proposed service areas"). {% endcomment %}
         <figure class="area-map"{% if not nested %} data-reveal{% endif %}>
           <svg viewBox="0 0 520 440" role="img" aria-labelledby="map-title map-desc">
-            <title id="map-title">Illustrative map of proposed service areas</title>
+            <title id="map-title">{% firstof map_title "Illustrative map of proposed service areas" %}</title>
             <desc id="map-desc">A simplified map of Thiruvananthapuram showing {% for area in service_areas %}{{ area.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Not to scale.</desc>
             <defs>
               <pattern id="map-grid" width="26" height="26" patternUnits="userSpaceOnUse">

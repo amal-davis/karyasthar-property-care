@@ -1,0 +1,17 @@
+{% comment %}
+  Table of contents. Desktop: a sticky list beside the article. Mobile: a collapsible "On this page" panel.
+  main.js keeps it open on desktop, closes it on mobile and highlights the section being read.
+{% endcomment %}
+<nav class="legal-toc" aria-label="On this page" data-legal-toc>
+  <details class="legal-toc-panel" open data-legal-toc-panel>
+    <summary class="legal-toc-summary">
+      <span>On this page</span>
+      <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+    </summary>
+    <p class="legal-toc-title" aria-hidden="true">On this page</p>
+    <ol class="legal-toc-list">
+      {% for id, title in sections %}<li><a href="#{{ id }}">{{ title }}</a></li>
+      {% endfor %}
+    </ol>
+  </details>
+</nav>

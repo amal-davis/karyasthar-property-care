@@ -17,7 +17,7 @@
   <meta property="og:description" content="{% block og_description %}Home maintenance and property care in Thiruvananthapuram for homeowners living near and far.{% endblock %}">
   <meta property="og:url" content="{{ request.build_absolute_uri }}">
   {% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/hero/hero-villa-1920.webp' %}">
-  <meta property="og:image:alt" content="A contemporary home at dusk with warm interior lights">{% endblock %}
+  <meta property="og:image:alt" content="A traditional Kerala home with a tiled roof and a tropical garden">{% endblock %}
   <meta name="twitter:card" content="summary_large_image">
 
   {# Favicons, cropped from the official logo emblem #}
@@ -33,6 +33,8 @@
   {# Bootstrap 5: reboot and grid only, so the visual design stays our own #}
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap-reboot.min.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap-grid.min.css' %}">
+  {# Lenis smooth scrolling (1.3.30, MIT): main.js loads the script only for mouse/trackpad users #}
+  <link rel="stylesheet" href="{% static 'vendor/lenis/lenis.css' %}">
   <link rel="stylesheet" href="{% static 'css/style.css' %}?v={{ asset_version }}">
   <link rel="stylesheet" href="{% static 'css/responsive.css' %}?v={{ asset_version }}">
   {% block extra_head %}{% endblock %}
@@ -48,7 +50,7 @@
 
   {% include 'partials/footer.html' %}
 
-  <script src="{% static 'js/main.js' %}?v={{ asset_version }}" defer></script>
+  <script src="{% static 'js/main.js' %}?v={{ asset_version }}" data-lenis-src="{% static 'vendor/lenis/lenis.min.js' %}" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

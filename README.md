@@ -59,9 +59,9 @@ All of these are in `core/content.py` unless noted:
 
 - **CONTACT**: phone, WhatsApp and email. Set `is_placeholder: False` and fill in the `*_href` values to turn them into live links.
 - **SOCIAL_LINKS**: add the profile URLs.
-- **SERVICE_AREAS**: proposed coverage only, so confirm it with the business.
+- **SERVICE_AREAS**: proposed coverage only. Set `'confirmed': True` on each location the business confirms (see Service Areas page below).
 - **TESTIMONIALS**: these are sample placeholders. Replace them with real, consented reviews and set `is_sample: False`.
-- **Privacy policy**: `templates/privacy_policy.html`.
+- **LEGAL** (Privacy Policy and Terms & Conditions): legal entity, contacts, dates, retention, payment, cancellation, governing law. See `docs/legal-review-checklist.md`; `python manage.py check --deploy` lists what is still unconfirmed.
 - **Photography**: replace the stock images with real company and project photos. Keep the file names, or update the paths in `content.py` and the section templates.
 - **SECRET_KEY / DEBUG / ALLOWED_HOSTS / MySQL**: in `config/settings.py`, before deployment.
 
@@ -85,12 +85,62 @@ Add each profile URL in `SOCIAL_LINKS` (`core/content.py`); until then the icons
 
 After changing CSS or JS, bump `asset_version` in `core/context_processors.py` so visitors' browsers fetch the new files.
 
+## Smooth scrolling (Lenis)
+
+- Same setup as the Softverses CPL site (cpl.softverses.com): [Lenis](https://github.com/darkroomengineering/lenis)
+  1.3.30 (MIT) with `lerp: 0.1` and `autoRaf`. Vendored in `static/vendor/lenis/` (no npm/build step);
+  `lenis.css` is linked in `base.html`, and `main.js` loads `lenis.min.js` itself (path from `data-lenis-src`).
+- One instance for the whole site, started in `main.js` ("Smooth scrolling"), so every page that extends
+  `base.html` gets it, including future ones.
+- Only for a mouse or trackpad without a reduced-motion preference (`(any-pointer: fine) and
+  (prefers-reduced-motion: no-preference)`). Phones, tablets and reduced-motion visitors keep native scrolling and
+  never download the script. If it fails to load, native scrolling simply stays.
+- Same-page `#` links glide to their section, update the URL and history, and move keyboard focus there. The
+  header offset comes from the existing `scroll-padding-top` / `scroll-margin-top` CSS.
+- The scroll is paused while the mobile menu is open. A textarea with its own scrollbar scrolls natively; add
+  `data-lenis-prevent` to any other element that needs its own native scrolling (e.g. a scrollable modal).
+- To change the feel: lower `lerp` (e.g. 0.08) for a slower glide, higher (0.12–0.15) for a snappier one.
+
+## Privacy Policy and Terms & Conditions (`/privacy-policy/`, `/terms-and-conditions/`)
+
+- **Draft wording, not legally approved.** It must be confirmed by the client and reviewed by an Indian legal
+  professional before launch: **`docs/legal-review-checklist.md`**.
+- Pages: `templates/privacy_policy.html`, `templates/terms_conditions.html`; wording in
+  `templates/sections/legal/privacy_content.html` and `terms_content.html`; shared hero, contents, contact and
+  closing links in `templates/sections/legal/`; styles in `static/css/pages/legal.css`.
+- Configurable details: `LEGAL` in `core/content.py`. `None` means unconfirmed: the pages then use neutral wording
+  and never show placeholder text. `python manage.py check --deploy` lists every unconfirmed value (`core/checks.py`).
+- Contents: `PRIVACY_SECTIONS` / `TERMS_SECTIONS` in `core/content.py`. The headings in the templates must match
+  (tested). Desktop: sticky list with the current section highlighted; under 992px: a collapsible "On this page" panel.
+- The Privacy Policy describes what the site actually does (enquiry form fields, two Django cookies, Google Fonts,
+  Google Maps on Home/Our Services/Contact, no analytics). Tests fail if those facts change, so update the policy
+  with them.
+
 ## Enquiry form (phase 2)
 
 The form has full client-side validation but is **not connected to a backend**.
 `data-backend="pending"` on the form makes it show an honest "not sent" notice, never a false confirmation.
 To connect it: create an `Enquiry` model and form, handle the POST in a view, then set
 `data-backend="connected"` in `templates/sections/enquiry.html`.
+
+## Service Areas page (`/service-areas/`)
+
+- Template `templates/service_areas.html`, sections in `templates/sections/areas_page/`, styles in `static/css/pages/areas.css`.
+- **Locations** come from `SERVICE_AREAS` in `core/content.py`, the one list for the whole site. Each entry has a
+  `confirmed` flag. **Only confirmed locations are shown** on this page (location card, Kerala map marker, city map
+  tab, FAQ answer); unconfirmed ones stay hidden. All five current entries are proposed placeholders (`confirmed: False`),
+  so the page shows the Thiruvananthapuram base and a "coverage areas are being finalised" message instead.
+  The Services and Why Choose Us pages also list only confirmed locations. `SERVICE_AREAS_CONFIRMED` is now worked out
+  automatically.
+- To add a location: copy an entry, fill in `slug`, `name`, `district`, `lat`/`lng` (Kerala map position), `x`/`y`
+  (Thiruvananthapuram city map pin, or `None` outside the city), `description`, `image` and `alt`, then set `confirmed: True`.
+- The Kerala map is an inline SVG (`sections/areas_page/kerala_map.html`): a simplified outline traced from real
+  coordinates, not to scale, with no map API. Markers are placed by `kerala_point()` in `core/views.py`.
+- "Enquire About This Location" links and the "Where is your property?" box open the existing Contact page form with the
+  property location filled in (`/contact/?location=...#enquiry-form`). No new enquiry backend.
+- `SERVICE_BASE` is where the business is based. The map shows it as "Our base", which is not presented as coverage.
+- New photos (Unsplash): hero 1593693411515-c20261bcad6e, flight inset 1488085061387-422e29b40080,
+  CTA 1590050752117-238cb0fb12b1. Reused: `sections/story-interior` (intro), `sections/intro-house` (NRI section).
 
 ## How It Works page (`/how-it-works/`)
 
@@ -100,9 +150,9 @@ To connect it: create an `Enquiry` model and form, handle the POST in a view, th
 - The timeline animation needs no extra JavaScript: it uses the existing `data-reveal` observer (horizontal line on
   desktop, vertical on tablet and phone; shown instantly with reduced motion).
 - `WORK_REPORTS_CONFIRMED` (shared with Why Choose Us) adds a "Work Updates" point to the coordination section.
-- Photos (Unsplash): hero 1600585154340-be6161a56a0c, intro 1556228453-efd6c1ff04f6, steps 1563986768609-322da13575f3,
-  1556740758-90de374c12ad, 1554224155-6726b3ff858f, 1558618666-fcd25c85cd64, abroad 1600573472550-8090b5e0745e,
-  closer look 1613545325278-f24b0cae1224, CTA 1600047509358-9dc75507daeb.
+- Photos (Unsplash): intro 1556228453-efd6c1ff04f6, steps 1563986768609-322da13575f3, 1556740758-90de374c12ad,
+  1554224155-6726b3ff858f, 1558618666-fcd25c85cd64, abroad 1600573472550-8090b5e0745e. Hero, closer look and CTA are
+  Kerala photos: see "Image credits".
 
 ## Why Choose Us page (`/why-choose-us/`)
 
@@ -111,9 +161,8 @@ To connect it: create an `Enquiry` model and form, handle the POST in a view, th
 - `WORK_REPORTS_CONFIRMED = False`: set to `True` only if the business confirms it shares photos/videos after
   maintenance visits; this adds a "Work Updates" highlight to the transparency section.
 - The service-area FAQ lists the areas automatically once `SERVICE_AREAS_CONFIRMED` is `True`.
-- Photos (Unsplash): hero 1564013799919-ab600027ffc6, difference 1613977257363-707ba9348227, Kerala backwater
-  1602216056096-3b40cc0c9944, video call 1588196749597-9ff075ee6b5b, commitment 1512917774080-9991f1c4c750,
-  CTA 1580587771525-78b9dba3b914.
+- Photos: video call (Unsplash) 1588196749597-9ff075ee6b5b. Hero, difference, NRI home, commitment and CTA are Kerala
+  photos: see "Image credits".
 
 ## Our Services page (`/services/`)
 
@@ -126,10 +175,9 @@ To connect it: create an `Enquiry` model and form, handle the POST in a view, th
   (e.g. `/contact/?service=plumbing#enquiry-form`). `enquiry_value` must match a value in `Enquiry.SERVICES`.
 - Service areas: `SERVICE_AREAS_CONFIRMED = False` shows "Coverage areas are being finalised". Set it to `True` once the
   areas in `SERVICE_AREAS` are confirmed, and the page lists them as current coverage.
-- Photos (Unsplash): hero 1599809275671-b5942cabc7a2, intro 1570129477492-45c003edd2be, why-maintenance
-  1620626011761-996317b8d101, CTA 1600585154526-990dced4db0d, plumbing 1607472586893-edb57bdc0e39, electrical
+- Photos (Unsplash): why-maintenance 1620626011761-996317b8d101, plumbing 1607472586893-edb57bdc0e39, electrical
   1544724569-5f546fd6f2b5, cleaning 1628177142898-93e36e4e3a50, repairs 1562259949-e8e7689d7828, garden
-  1416879595882-3373a0480b5b, property 1560518883-ce09059eeffa.
+  1416879595882-3373a0480b5b, property 1560518883-ce09059eeffa. Hero, intro and CTA are Kerala photos: see "Image credits".
 
 ## Google Maps
 
@@ -174,32 +222,68 @@ To connect it: create an `Enquiry` model and form, handle the POST in a view, th
 
 ## Image credits
 
-All photos are from [Unsplash](https://unsplash.com) under the Unsplash License (free for commercial use).
-Source IDs (`https://images.unsplash.com/photo-<id>`):
+Photos come from [Unsplash](https://unsplash.com/license) (Unsplash License) and [Pexels](https://www.pexels.com/license/)
+(Pexels License). Both allow free commercial use and modification without attribution; neither allows selling the photos
+unaltered or implying that the people or places shown endorse the business. Each file is stored locally as WebP (nothing
+is hotlinked). Originals of the replaced images were not kept in the repository.
+
+### Kerala photos (image audit, December 2026)
+
+Foreign-looking homes were replaced with photos of real Kerala homes. The location comes from the photo's own page
+(Unsplash location field, or the Pexels title, description, tags and photographer location); Pexels has no GPS field.
+
+| File(s) | Source and page | Location on source page | Replaced |
+|---|---|---|---|
+| hero/hero-villa (slide 1) | Pexels [39730068](https://www.pexels.com/photo/39730068/) | Kerala (Kannur photographer) | US-style contemporary house at dusk |
+| hero/hero-interior (slide 2) | Pexels [34946215](https://www.pexels.com/photo/34946215/) | Kerala | Western living room |
+| hero/hero-roof-care (slide 3) | Pexels [33292971](https://www.pexels.com/photo/33292971/) | Munnar, Kerala | Asphalt-shingle roof repair |
+| about/about-hero | Pexels [36394965](https://www.pexels.com/photo/36394965/) | Kochi | Modern home with pool |
+| about/about-cta, why-us/why-cta | Unsplash [Q0oLHnQpoMw](https://unsplash.com/photos/Q0oLHnQpoMw) (photo-1672579738105-227fa89d0527) | Kochi, Kerala | Alpine chalet; US home |
+| about/who-we-are | Pexels [29353316](https://www.pexels.com/photo/29353316/) | Kochi, Kerala | Contemporary home with pool |
+| about/vision, why-us/commitment | Unsplash [z-oedQUuJms](https://unsplash.com/photos/z-oedQUuJms) (photo-1677559401235-fe6d5ba9a4df) | "Typical Kerala Home" | Modern home with pool |
+| about/mission | Pexels [33452539](https://www.pexels.com/photo/33452539/) | Kochi, Kerala | Western living room |
+| about/commitment | Pexels [33721710](https://www.pexels.com/photo/33721710/) | Kerala | Living room with fireplace |
+| contact/contact-hero | Unsplash [W9NgQjRX7ZE](https://unsplash.com/photos/W9NgQjRX7ZE) (photo-1642667670006-6b3059ccf96d) | Fort Kochi, Kochi | Timber-clad modern home |
+| contact/contact-cta | Pexels [39917502](https://www.pexels.com/photo/39917502/) | Kerala | Modern home |
+| how/how-hero, services-page/services-cta | Unsplash [oXmub4igb6c](https://unsplash.com/photos/oXmub4igb6c) (photo-1685677260135-e3c8f193ba7b) | Chettipadi, Malappuram | Duplicate of old hero-villa; modern home |
+| how/how-cta | Pexels [4117971](https://www.pexels.com/photo/4117971/) | Kochi, Kerala | Modern home |
+| how/closer | Pexels [34946066](https://www.pexels.com/photo/34946066/) | Kerala | Living room with fireplace |
+| sections/cta-villa | Pexels [38229395](https://www.pexels.com/photo/38229395/) | Kerala | Villa with pool |
+| sections/intro-house (also Service Areas NRI section) | Unsplash [mMTt4rBFpNs](https://unsplash.com/photos/mMTt4rBFpNs) (photo-1595757200517-9a96d4c8bc2c) | Fort Kochi (heritage building now used as a café) | Queenslander-style house |
+| services-page/services-hero | Pexels [30203378](https://www.pexels.com/photo/30203378/) | Kochi, Kerala | Modern home with pool |
+| services-page/services-intro | Pexels [40335271](https://www.pexels.com/photo/40335271/) | Kerala | US colonial house |
+| services/property | Pexels [36394963](https://www.pexels.com/photo/36394963/) | Kochi | US suburban house |
+| why-us/why-hero | Pexels [37647010](https://www.pexels.com/photo/37647010/) | Alappuzha, Kerala | Duplicate of old intro-house |
+| why-us/difference | Pexels [38244999](https://www.pexels.com/photo/38244999/) | Kochi, Kerala | Duplicate of old cta-villa |
+| why-us/nri-kerala | Pexels [39917503](https://www.pexels.com/photo/39917503/) | Kochi, Kerala | Backwater houseboat (fewer backwater photos) |
+
+### Other photos (Unsplash)
+
+Source IDs (`https://images.unsplash.com/photo-<id>`). Rows for the files above are kept to record the previous source.
 
 | File | Unsplash photo ID |
 |---|---|
-| hero/hero-villa (slide 1) | 1600585154340-be6161a56a0c |
-| hero/hero-interior (slide 2) | 1600607687939-ce8a6c25118c |
-| hero/hero-roof-care (slide 3) | 1635424710928-0544e8512eae |
-| sections/intro-house | 1564013799919-ab600027ffc6 |
+| hero/hero-villa (slide 1) | 1600585154340-be6161a56a0c (previous; replaced) |
+| hero/hero-interior (slide 2) | 1600607687939-ce8a6c25118c (previous; replaced) |
+| hero/hero-roof-care (slide 3) | 1635424710928-0544e8512eae (previous; replaced) |
+| sections/intro-house | 1564013799919-ab600027ffc6 (previous; replaced) |
 | services/plumbing | 1585704032915-c3400ca199e7 |
 | services/electrical | 1621905251189-08b45d6a269e |
 | services/cleaning | 1581578731548-c64695cc6952 |
 | services/repairs | 1504148455328-c376907d081c |
 | services/garden | 1617576683096-00fc8eecb3af |
-| services/property | 1583608205776-bfd35f0d9f83 |
+| services/property | 1583608205776-bfd35f0d9f83 (previous; replaced) |
 | sections/story-living | 1600210492486-724fe5c67fb0 |
 | sections/story-garden | 1585320806297-9794b3e4eeae |
 | sections/story-interior | 1618221195710-dd6b41faaea6 (spare, not currently used) |
 | sections/kerala-backwaters | 1602216056096-3b40cc0c9944 |
-| sections/cta-villa | 1613977257363-707ba9348227 |
-| about/about-hero | 1613490493576-7fde63acd811 |
-| about/who-we-are | 1512917774080-9991f1c4c750 |
+| sections/cta-villa | 1613977257363-707ba9348227 (previous; replaced) |
+| about/about-hero | 1613490493576-7fde63acd811 (previous; replaced) |
+| about/who-we-are | 1512917774080-9991f1c4c750 (previous; replaced) |
 | about/approach | 1586023492125-27b2c045efd7 |
-| about/mission | 1560448204-e02f11c3d0e2 |
-| about/vision | 1580587771525-78b9dba3b914 |
-| about/commitment | 1505691938895-1758d7feb511 |
-| about/about-cta | 1568605114967-8130f3a36994 |
-| contact/contact-hero | 1600047509807-ba8f99d2cdde |
-| contact/contact-cta | 1600596542815-ffad4c1539a9 |
+| about/mission | 1560448204-e02f11c3d0e2 (previous; replaced) |
+| about/vision | 1580587771525-78b9dba3b914 (previous; replaced) |
+| about/commitment | 1505691938895-1758d7feb511 (previous; replaced) |
+| about/about-cta | 1568605114967-8130f3a36994 (previous; replaced) |
+| contact/contact-hero | 1600047509807-ba8f99d2cdde (previous; replaced) |
+| contact/contact-cta | 1600596542815-ffad4c1539a9 (previous; replaced) |

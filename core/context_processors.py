@@ -24,5 +24,5 @@ def site(request):
         'nav_services': content.SERVICES,
         'current_year': date.today().year,
         # Bump when CSS/JS change so browsers fetch the new files (phase 2: ManifestStaticFilesStorage).
-        'asset_version': '23',
+        'asset_version': '33',
     }

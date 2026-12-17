@@ -1,0 +1,34 @@
+{% load static %}
+<section class="page-hero areas-hero" aria-labelledby="page-title">
+  <img class="page-hero-media"
+       src="{% static 'images/service-areas/areas-hero-1920.webp' %}"
+       srcset="{% static 'images/service-areas/areas-hero-960.webp' %} 960w, {% static 'images/service-areas/areas-hero-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1280" fetchpriority="high" decoding="async"
+       alt="A traditional houseboat on a Kerala backwater lined with coconut palms and green paddy fields">
+  <div class="page-hero-shade" aria-hidden="true"></div>
+
+  <div class="container-xl page-hero-inner">
+    <nav class="breadcrumb page-anim" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><span aria-current="page">Service Areas</span></li>
+      </ol>
+    </nav>
+
+    <div class="page-hero-content">
+      <p class="eyebrow eyebrow--light page-anim" style="--anim-delay: 0.15s">Service Areas</p>
+      <h1 class="page-hero-title page-anim" id="page-title" style="--anim-delay: 0.28s">Areas We Serve Across Kerala.</h1>
+      <p class="page-hero-lead page-anim" style="--anim-delay: 0.44s">From your family home to your investment property, Karyasthar helps you take care of your property with reliable local maintenance and support.</p>
+      <div class="page-hero-actions page-anim" style="--anim-delay: 0.6s">
+        <a class="btn btn-light btn-lg" href="#find-location">Check Your Location <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+        <a class="btn btn-ghost-light btn-lg" href="{% url 'contact' %}">Get in Touch</a>
+      </div>
+    </div>
+
+    <ul class="page-hero-facts page-anim" style="--anim-delay: 0.75s">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> Based in {{ base.name }}</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg> Enquire from wherever you live</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg> Scope and estimate agreed first</li>
+    </ul>
+  </div>
+</section>

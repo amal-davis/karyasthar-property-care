@@ -1,0 +1,59 @@
+{% load static %}
+<section class="section section--white areas-locations" id="find-location" aria-labelledby="locations-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Areas We Serve</p>
+        <h2 class="section-title" id="locations-title" data-reveal>Find Your Property Location.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        {% if areas %}
+        <p>These are the locations where we currently provide property maintenance support. Property somewhere else? Ask us about it.</p>
+        {% else %}
+        <p>We are confirming our service locations one by one, and they will be listed here. Until then, tell us where your property is and we will check for you.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if areas %}
+    <ul class="area-cards">
+      {% for area in areas %}
+      <li class="area-card" id="area-{{ area.slug }}" data-reveal style="--reveal-delay: {% cycle '0s' '0.1s' '0.2s' %}">
+        <div class="area-card-media">
+          <img src="{% static area.image|add:'-640.webp' %}"
+               srcset="{% static area.image|add:'-640.webp' %} 640w, {% static area.image|add:'-1200.webp' %} 1200w"
+               sizes="(min-width: 992px) 30vw, (min-width: 576px) 46vw, 100vw" width="640" height="427" loading="lazy" decoding="async" alt="{{ area.alt }}">
+          <span class="area-card-tag"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> {{ area.district }}</span>
+        </div>
+        <div class="area-card-body">
+          <h3 class="area-card-title">{{ area.name }}</h3>
+          <p>{{ area.description }}</p>
+          <a class="link-arrow" href="{{ area.enquiry_url }}">Enquire About This Location<span class="visually-hidden">: {{ area.name }}</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="areas-pending" data-reveal>
+      <div class="areas-pending-base">
+        <span class="areas-pending-icon" aria-hidden="true"><svg class="icon"><use href="#i-map-pin"></use></svg></span>
+        <p class="areas-pending-label">Our base</p>
+        <h3 class="areas-pending-title">{{ base.name }}, Kerala</h3>
+        <p>Karyasthar is based in {{ base.name }}. Our confirmed service locations are being finalised and will appear here as cards you can enquire from directly.</p>
+        <div class="areas-pending-actions">
+          <a class="btn btn-primary" href="#location-enquiry">Ask About Your Location <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+          <a class="link-arrow" href="{{ base_enquiry_url }}">Enquire about a property in {{ base.name }} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        </div>
+      </div>
+      <div class="areas-pending-steps">
+        <h3 class="areas-pending-subtitle">How we confirm your location</h3>
+        <ol>
+          <li><span aria-hidden="true">01</span><div><strong>Tell us where the property is</strong><p>Share the area or address in your enquiry.</p></div></li>
+          <li><span aria-hidden="true">02</span><div><strong>Our team checks the location</strong><p>We review whether assistance is available there.</p></div></li>
+          <li><span aria-hidden="true">03</span><div><strong>We confirm before anything else</strong><p>Coverage is confirmed with you before the work is discussed.</p></div></li>
+        </ol>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>

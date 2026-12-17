@@ -118,6 +118,9 @@ main:focus { outline: none; }
 .link-arrow:hover { background-size: 100% 1px; color: var(--green-700); }
 .link-arrow .icon { transition: transform 0.3s var(--ease); }
 .link-arrow:hover .icon { transform: translateX(3px); }
+/* On dark backgrounds (Why Choose Us, Service Areas) */
+.link-arrow--light { color: var(--white); }
+.link-arrow--light:hover { color: #9fd2a6; }
 
 /* ---------- 5. Header & navigation ---------- */
 .site-header {
@@ -643,12 +646,6 @@ a.social-link:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -10px
 .cta-band--page { margin-bottom: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); }
 .cta-band--page .cta-title { max-width: 17ch; text-wrap: balance; }
 .cta-band--page .cta-shade { background: linear-gradient(90deg, rgba(6, 26, 54, 0.9) 0%, rgba(6, 26, 54, 0.7) 50%, rgba(6, 26, 54, 0.3) 100%); }
-
-/* ---------- 20b. Simple pages ---------- */
-.simple-page-body { max-width: 760px; }
-.simple-page-body > p:not(.eyebrow):not(.placeholder-note) { color: var(--muted); }
-.simple-page-body .placeholder-note { margin-bottom: 1.5rem; }
-.simple-page-body .btn { margin-top: 1rem; }
 
 /* ---------- 21. Scroll reveal (only when JS is running) ---------- */
 .js [data-reveal] { opacity: 0; transform: translateY(22px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: var(--reveal-delay, 0s); }

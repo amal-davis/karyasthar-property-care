@@ -12,15 +12,16 @@
         <li><a class="nav-link{% if request.resolver_match.url_name == 'services' %} is-active" aria-current="page{% endif %}" href="{% url 'services' %}">Services</a></li>
         <li><a class="nav-link{% if request.resolver_match.url_name == 'how_it_works' %} is-active" aria-current="page{% endif %}" href="{% url 'how_it_works' %}">How It Works</a></li>
         <li><a class="nav-link{% if request.resolver_match.url_name == 'why_choose_us' %} is-active" aria-current="page{% endif %}" href="{% url 'why_choose_us' %}">Why Choose Us</a></li>
+        <li><a class="nav-link{% if request.resolver_match.url_name == 'service_areas' %} is-active" aria-current="page{% endif %}" href="{% url 'service_areas' %}">Service Areas</a></li>
         <li><a class="nav-link{% if request.resolver_match.url_name == 'contact' %} is-active" aria-current="page{% endif %}" href="{% url 'contact' %}">Contact</a></li>
       </ul>
       <div class="nav-mobile-footer">
-        <a class="btn btn-primary btn-block" href="{% if request.resolver_match.url_name == 'contact' %}#enquiry-form{% elif request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'why_choose_us' or request.resolver_match.url_name == 'how_it_works' %}{% url 'contact' %}#enquiry-form{% else %}{% url 'home' %}#enquiry{% endif %}">Request a Service</a>
+        <a class="btn btn-primary btn-block" href="{% if request.resolver_match.url_name == 'contact' %}#enquiry-form{% else %}{% url 'contact' %}#enquiry-form{% endif %}">Request a Service</a>
         <p class="nav-mobile-note">Property care &amp; home maintenance<br>Thiruvananthapuram, Kerala</p>
       </div>
     </nav>
 
-    <a class="btn btn-primary header-cta" href="{% if request.resolver_match.url_name == 'contact' %}#enquiry-form{% elif request.resolver_match.url_name == 'services' or request.resolver_match.url_name == 'why_choose_us' or request.resolver_match.url_name == 'how_it_works' %}{% url 'contact' %}#enquiry-form{% else %}{% url 'home' %}#enquiry{% endif %}">Request a Service</a>
+    <a class="btn btn-primary header-cta" href="{% if request.resolver_match.url_name == 'contact' %}#enquiry-form{% else %}{% url 'contact' %}#enquiry-form{% endif %}">Request a Service</a>
 
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
       <span class="nav-toggle-box" aria-hidden="true"><span></span><span></span></span>

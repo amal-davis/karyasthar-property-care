@@ -1,0 +1,42 @@
+{% comment %} Illustrative Kerala map. The outline is simplified from real coordinates; not to scale.
+   Marker positions come from lat/lng through kerala_point() in core/views.py (same projection as this viewBox).
+   Shows the business base and CONFIRMED service locations only. {% endcomment %}
+<figure class="area-map kerala-map"{% if not nested %} data-reveal{% endif %}>
+  <div class="kerala-stage">
+  <svg viewBox="0 0 310 490" role="img" aria-labelledby="kerala-map-title kerala-map-desc">
+    <title id="kerala-map-title">Illustrative map of Kerala showing Karyasthar's service network</title>
+    <desc id="kerala-map-desc">Karyasthar is based in {{ base.name }}.{% if areas %} Confirmed service locations: {% for area in areas %}{{ area.place }}{% if not forloop.last %}; {% endif %}{% endfor %}.{% else %} Confirmed service locations will be marked once finalised.{% endif %} Not to scale.</desc>
+    <defs>
+      <pattern id="kerala-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+        <path d="M22 0H0v22" fill="none" class="map-grid-line"/>
+      </pattern>
+    </defs>
+    <path class="kerala-land" d="M262.0 469.0C257.7 471.5 248.2 464.3 244.0 461.0C239.8 457.7 240.2 453.7 237.0 449.0C233.8 444.3 228.7 437.5 225.0 433.0C221.3 428.5 218.8 426.0 215.0 422.0C211.2 418.0 205.8 414.3 202.0 409.0C198.2 403.7 195.3 397.3 192.0 390.0C188.7 382.7 184.7 372.0 182.0 365.0C179.3 358.0 177.8 355.5 176.0 348.0C174.2 340.5 172.5 328.3 171.0 320.0C169.5 311.7 169.2 306.7 167.0 298.0C164.8 289.3 161.2 277.2 158.0 268.0C154.8 258.8 151.5 251.0 148.0 243.0C144.5 235.0 140.0 227.5 137.0 220.0C134.0 212.5 132.5 205.8 130.0 198.0C127.5 190.2 126.2 181.7 122.0 173.0C117.8 164.3 110.0 154.2 105.0 146.0C100.0 137.8 96.5 130.3 92.0 124.0C87.5 117.7 82.7 114.5 78.0 108.0C73.3 101.5 69.0 94.2 64.0 85.0C59.0 75.8 53.3 63.5 48.0 53.0C42.7 42.5 32.5 27.8 32.0 22.0C31.5 16.2 39.5 15.3 45.0 18.0C50.5 20.7 58.0 30.7 65.0 38.0C72.0 45.3 80.0 53.7 87.0 62.0C94.0 70.3 99.7 81.2 107.0 88.0C114.3 94.8 123.0 100.7 131.0 103.0C139.0 105.3 145.7 97.8 155.0 102.0C164.3 106.2 181.0 119.7 187.0 128.0C193.0 136.3 191.3 144.8 191.0 152.0C190.7 159.2 181.3 165.3 185.0 171.0C188.7 176.7 205.0 180.2 213.0 186.0C221.0 191.8 230.0 199.0 233.0 206.0C236.0 213.0 232.3 221.3 231.0 228.0C229.7 234.7 221.3 241.0 225.0 246.0C228.7 251.0 245.7 254.0 253.0 258.0C260.3 262.0 264.7 264.2 269.0 270.0C273.3 275.8 278.7 285.0 279.0 293.0C279.3 301.0 273.5 309.8 271.0 318.0C268.5 326.2 263.5 333.7 264.0 342.0C264.5 350.3 273.2 359.0 274.0 368.0C274.8 377.0 270.7 387.0 269.0 396.0C267.3 405.0 263.8 413.7 264.0 422.0C264.2 430.3 270.3 438.2 270.0 446.0C269.7 453.8 266.3 466.5 262.0 469.0Z"/>
+    <path class="kerala-land-grid" fill="url(#kerala-grid)" d="M262.0 469.0C257.7 471.5 248.2 464.3 244.0 461.0C239.8 457.7 240.2 453.7 237.0 449.0C233.8 444.3 228.7 437.5 225.0 433.0C221.3 428.5 218.8 426.0 215.0 422.0C211.2 418.0 205.8 414.3 202.0 409.0C198.2 403.7 195.3 397.3 192.0 390.0C188.7 382.7 184.7 372.0 182.0 365.0C179.3 358.0 177.8 355.5 176.0 348.0C174.2 340.5 172.5 328.3 171.0 320.0C169.5 311.7 169.2 306.7 167.0 298.0C164.8 289.3 161.2 277.2 158.0 268.0C154.8 258.8 151.5 251.0 148.0 243.0C144.5 235.0 140.0 227.5 137.0 220.0C134.0 212.5 132.5 205.8 130.0 198.0C127.5 190.2 126.2 181.7 122.0 173.0C117.8 164.3 110.0 154.2 105.0 146.0C100.0 137.8 96.5 130.3 92.0 124.0C87.5 117.7 82.7 114.5 78.0 108.0C73.3 101.5 69.0 94.2 64.0 85.0C59.0 75.8 53.3 63.5 48.0 53.0C42.7 42.5 32.5 27.8 32.0 22.0C31.5 16.2 39.5 15.3 45.0 18.0C50.5 20.7 58.0 30.7 65.0 38.0C72.0 45.3 80.0 53.7 87.0 62.0C94.0 70.3 99.7 81.2 107.0 88.0C114.3 94.8 123.0 100.7 131.0 103.0C139.0 105.3 145.7 97.8 155.0 102.0C164.3 106.2 181.0 119.7 187.0 128.0C193.0 136.3 191.3 144.8 191.0 152.0C190.7 159.2 181.3 165.3 185.0 171.0C188.7 176.7 205.0 180.2 213.0 186.0C221.0 191.8 230.0 199.0 233.0 206.0C236.0 213.0 232.3 221.3 231.0 228.0C229.7 234.7 221.3 241.0 225.0 246.0C228.7 251.0 245.7 254.0 253.0 258.0C260.3 262.0 264.7 264.2 269.0 270.0C273.3 275.8 278.7 285.0 279.0 293.0C279.3 301.0 273.5 309.8 271.0 318.0C268.5 326.2 263.5 333.7 264.0 342.0C264.5 350.3 273.2 359.0 274.0 368.0C274.8 377.0 270.7 387.0 269.0 396.0C267.3 405.0 263.8 413.7 264.0 422.0C264.2 430.3 270.3 438.2 270.0 446.0C269.7 453.8 266.3 466.5 262.0 469.0Z"/>
+    <text x="74" y="300" class="map-label map-label--sea" transform="rotate(-68 74 300)">Arabian Sea</text>
+    <text x="214" y="300" class="kerala-name">Kerala</text>
+    {# North arrow #}
+    <g class="kerala-north" transform="translate(276 34)" aria-hidden="true">
+      <path d="M0 -14L6 6L0 2L-6 6Z"/>
+      <text y="20">N</text>
+    </g>
+
+    {# Confirmed service locations: soft coverage glow, then the markers #}
+    {% for area in areas %}<circle cx="{{ area.x }}" cy="{{ area.y }}" r="15" class="kerala-glow"/>{% endfor %}
+    {% for area in areas %}
+    <g class="kerala-pin" transform="translate({{ area.x }} {{ area.y }})"><circle r="4.5"/></g>
+    {% endfor %}
+
+    {# Base #}
+    <g class="kerala-base" transform="translate({{ base.x }} {{ base.y }})">
+      <circle r="11" class="kerala-base-ring"/>
+      <circle r="6" class="kerala-base-dot"/>
+      <text x="-16" y="4" class="map-label kerala-base-label">{{ base.name }}</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption class="area-map-caption">
+    <span>Illustrative map, not to scale</span>
+    <a href="{{ map_links.view }}" target="_blank" rel="noopener">Open {{ base.name }} in Google Maps<span class="visually-hidden"> (opens in a new tab)</span></a>
+  </figcaption>
+</figure>

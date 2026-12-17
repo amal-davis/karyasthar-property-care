@@ -1,0 +1,237 @@
+/* Karyasthar Property Care: Service Areas page (/service-areas/).
+   Shared components (page hero, area list, map card and tabs, accordion, CTA band, reveal) live in style.css. */
+
+.areas-muted { color: var(--muted); }
+.areas-subtitle { margin: 2rem 0 0; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.areas-subtitle + .area-list { margin-top: 1rem; }
+
+/* ---------- Media frames with the site's reveal zoom ---------- */
+.areas-media { position: relative; margin: 0; }
+.areas-media-frame { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--stone); }
+.areas-media-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
+.js .areas-media[data-reveal] img, .js [data-reveal] .areas-media-frame img { transform: scale(1.06); }
+.js .areas-media[data-reveal].is-visible img, .js [data-reveal].is-visible .areas-media-frame img { transform: none; }
+
+/* ---------- 2. Introduction ---------- */
+.areas-intro-copy { max-width: 560px; }
+.areas-intro-copy > p:not(.eyebrow):not(.lead-text) { color: var(--muted); }
+.areas-checks { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; margin: 2rem 0 0; padding: 1.5rem 0 0; list-style: none; border-top: 1px solid var(--line); }
+.areas-checks li { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-head); font-size: 0.95rem; font-weight: 700; color: var(--navy-950); }
+.areas-checks .icon { width: 1rem; height: 1rem; color: var(--green); stroke-width: 3; }
+
+.areas-intro-media { padding-bottom: 2.5rem; }
+.areas-intro-media .areas-media-frame { aspect-ratio: 5 / 4; }
+.areas-intro-note {
+  position: absolute; left: -1.5rem; bottom: 0; max-width: 300px; padding: 1.3rem 1.5rem;
+  border-radius: var(--radius); background: var(--navy-950); color: rgba(255, 255, 255, 0.82);
+  font-size: 0.95rem; line-height: 1.5; box-shadow: var(--shadow-soft);
+}
+.areas-intro-note-kicker { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem; font-family: var(--font-head); font-size: 1.05rem; font-weight: 700; color: var(--white); }
+.areas-intro-note-kicker .icon { color: #9fd2a6; }
+
+/* ---------- 3. Location cards (confirmed locations) ---------- */
+.area-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.area-card {
+  display: flex; flex-direction: column; height: 100%; overflow: hidden;
+  border-radius: var(--radius); background: var(--ivory); box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.area-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--line); }
+.area-card-media { position: relative; overflow: hidden; background: var(--stone); }
+.area-card-media img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: transform 0.9s var(--ease); }
+.area-card:hover .area-card-media img { transform: scale(1.045); }
+.area-card-tag {
+  position: absolute; top: 1rem; left: 1rem; display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.3rem 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.94);
+  font-family: var(--font-head); font-size: 0.75rem; font-weight: 700; color: var(--navy);
+}
+.area-card-tag .icon { width: 0.9rem; height: 0.9rem; color: var(--green); }
+.area-card-body { display: flex; flex: 1; flex-direction: column; padding: 1.5rem 1.5rem 1.6rem; }
+.area-card-title { margin-bottom: 0.5rem; font-size: 1.3rem; letter-spacing: -0.015em; }
+.area-card-body p { flex: 1; margin-bottom: 1.25rem; color: var(--muted); font-size: 0.97rem; }
+.area-card-body .link-arrow { align-self: flex-start; }
+
+/* No confirmed locations yet: an honest holding panel */
+.areas-pending {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); overflow: hidden;
+  border-radius: var(--radius-lg); background: var(--ivory); box-shadow: inset 0 0 0 1px var(--line);
+}
+.areas-pending-base { padding: clamp(1.75rem, 1.25rem + 2vw, 3rem); }
+.areas-pending-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 1.4rem; border-radius: var(--radius); background: var(--navy); color: var(--white); }
+.areas-pending-icon .icon { width: 1.3rem; height: 1.3rem; }
+.areas-pending-label { margin: 0 0 0.35rem; font-family: var(--font-head); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green-700); }
+.areas-pending-title { margin-bottom: 0.75rem; font-size: clamp(1.45rem, 1.25rem + 0.7vw, 1.85rem); letter-spacing: -0.02em; }
+.areas-pending-base > p:not(.areas-pending-label) { max-width: 480px; color: var(--muted); }
+.areas-pending-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.75rem; }
+.areas-pending-steps { padding: clamp(1.75rem, 1.25rem + 2vw, 3rem); background: var(--white); border-left: 1px solid var(--line); }
+.areas-pending-subtitle { margin-bottom: 1.25rem; font-size: 1.1rem; letter-spacing: -0.01em; }
+.areas-pending-steps ol { margin: 0; padding: 0; list-style: none; }
+.areas-pending-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 1rem; padding: 1.1rem 0; border-top: 1px solid var(--line); }
+.areas-pending-steps li > span {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  background: var(--green-soft); font-family: var(--font-head); font-size: 0.82rem; font-weight: 800; color: var(--green-700);
+}
+.areas-pending-steps strong { display: block; margin-top: 0.1rem; font-family: var(--font-head); color: var(--navy-950); }
+.areas-pending-steps p { margin: 0.15rem 0 0; font-size: 0.94rem; color: var(--muted); }
+
+/* ---------- 4. Coverage map ---------- */
+.kerala-legend { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 1.75rem 0 0; padding: 0; list-style: none; font-family: var(--font-head); font-size: 0.92rem; font-weight: 600; color: var(--navy-950); }
+.kerala-legend li { display: inline-flex; align-items: center; gap: 0.55rem; }
+.kerala-key { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; }
+.kerala-key--base { background: var(--navy); box-shadow: 0 0 0 3px rgba(11, 47, 94, 0.18); }
+.kerala-key--area { background: var(--green); box-shadow: 0 0 0 3px rgba(23, 122, 46, 0.2); }
+.areas-note { display: flex; gap: 0.75rem; align-items: flex-start; margin-top: 1.75rem; padding: 1.1rem 1.25rem; border-radius: var(--radius-sm); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+.areas-note .icon { width: 1.2rem; height: 1.2rem; margin-top: 0.15rem; color: var(--green); }
+.areas-note p { margin: 0; font-size: 0.95rem; color: var(--muted); }
+.areas-note strong { color: var(--navy-950); }
+.areas-coverage-link { margin-top: 1.75rem; }
+
+.kerala-stage { display: flex; justify-content: center; padding: clamp(1rem, 3vw, 2rem) 1rem; border-radius: var(--radius); background: #dde7f1; }
+.kerala-map .kerala-stage > svg { display: block; width: min(100%, 360px); height: auto; aspect-ratio: 310 / 490; overflow: visible; }
+.kerala-land { fill: #edf2ea; stroke: #9fb6cc; stroke-width: 1.5; stroke-linejoin: round; }
+.kerala-land-grid { stroke: none; pointer-events: none; }
+.kerala-name { font-family: var(--font-head); font-size: 12px; font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; fill: rgba(11, 47, 94, 0.35); text-anchor: middle; }
+.kerala-north path { fill: var(--navy); }
+.kerala-north text { font-family: var(--font-head); font-size: 10px; font-weight: 800; fill: var(--navy); text-anchor: middle; }
+.kerala-glow { fill: rgba(23, 122, 46, 0.16); }
+.kerala-pin circle { fill: var(--green); stroke: var(--white); stroke-width: 1.5; }
+.kerala-base-ring { fill: rgba(11, 47, 94, 0.18); transform-box: fill-box; transform-origin: center; animation: pin-pulse 3.2s ease-in-out infinite; }
+.kerala-base-dot { fill: var(--navy); stroke: var(--white); stroke-width: 2; }
+.kerala-base-label { font-size: 13px; text-anchor: end; stroke: #dde7f1; }
+
+/* ---------- 5. Services available ---------- */
+.areas-svc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.areas-svc-grid > li { display: flex; }
+.areas-svc {
+  display: flex; flex-direction: column; width: 100%; padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  border-radius: var(--radius); background: var(--ivory); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink); text-decoration: none;
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), background-color 0.4s var(--ease);
+}
+.areas-svc:hover { color: var(--ink); background: var(--white); transform: translateY(-4px); box-shadow: var(--shadow-soft), inset 0 0 0 1px var(--line); }
+.areas-svc-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.4rem; }
+.areas-svc-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--green-soft); color: var(--green-700); transition: background-color 0.3s var(--ease), color 0.3s var(--ease); }
+.areas-svc-icon .icon { width: 1.25rem; height: 1.25rem; }
+.areas-svc:hover .areas-svc-icon { background: var(--green); color: var(--white); }
+.areas-svc-num { font-family: var(--font-head); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); opacity: 0.7; }
+.areas-svc-title { margin-bottom: 0.55rem; font-size: 1.2rem; letter-spacing: -0.015em; }
+.areas-svc-text { display: block; flex: 1; margin-bottom: 1.25rem; font-size: 0.96rem; line-height: 1.6; color: var(--muted); }
+.areas-svc-more { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-head); font-size: 0.92rem; font-weight: 700; color: var(--navy); }
+.areas-svc-more .icon { transition: transform 0.3s var(--ease); }
+.areas-svc:hover .areas-svc-more { color: var(--green-700); }
+.areas-svc:hover .areas-svc-more .icon { transform: translateX(3px); }
+
+/* ---------- 6. NRI homeowners (navy) ---------- */
+.areas-nri { position: relative; overflow: hidden; }
+.areas-nri::before {
+  content: ""; position: absolute; left: -200px; bottom: -220px; width: 560px; height: 560px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.06); box-shadow: 0 0 0 80px rgba(255, 255, 255, 0.015), 0 0 0 160px rgba(255, 255, 255, 0.012);
+  pointer-events: none;
+}
+.areas-nri .container-xl { position: relative; }
+.areas-nri-copy { max-width: 580px; margin-left: auto; }
+.areas-nri-copy .section-title { max-width: 20ch; }
+.areas-nri-copy .lead-text { color: var(--white); }
+.areas-nri-copy > p:not(.eyebrow):not(.lead-text) { color: rgba(255, 255, 255, 0.74); }
+.areas-nri .eyebrow--light { color: #9fd2a6; }
+
+.areas-nri-points { display: grid; grid-template-columns: 1fr 1fr; gap: 1.75rem 2rem; margin: 2.25rem 0 0; padding: 2rem 0 0; list-style: none; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.areas-nri-points li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0.9rem; }
+.areas-nri-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(159, 210, 166, 0.14); color: #9fd2a6; }
+.areas-nri-icon .icon { width: 1.15rem; height: 1.15rem; }
+.areas-nri-points h3 { margin: 0.2rem 0 0.35rem; font-size: 1.05rem; letter-spacing: -0.01em; }
+.areas-nri-points p { margin: 0; font-size: 0.94rem; line-height: 1.55; color: rgba(255, 255, 255, 0.7); }
+.areas-nri-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2.5rem; }
+
+.areas-nri-visual { position: relative; padding: 0 0 4.5rem; }
+.areas-nri-main { width: 82%; }
+.areas-nri-main .areas-media-frame { aspect-ratio: 4 / 5; }
+.areas-nri-inset { position: absolute; right: 0; bottom: 0; width: 50%; padding: 8px; border-radius: calc(var(--radius) + 8px); background: var(--navy-950); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.areas-nri-inset .areas-media-frame { aspect-ratio: 4 / 3; }
+.areas-nri-tag {
+  position: absolute; left: 1rem; top: 1rem; z-index: 1; display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.45rem 0.85rem; border-radius: 999px; background: var(--navy-950); color: var(--white);
+  font-family: var(--font-head); font-size: 0.8rem; font-weight: 700;
+}
+.areas-nri-tag .icon { width: 0.95rem; height: 0.95rem; color: #9fd2a6; }
+.areas-nri-tag--light { left: 1.25rem; top: 1.25rem; background: var(--white); color: var(--navy-950); }
+.areas-nri-tag--light .icon { color: var(--green); }
+
+/* ---------- 7. Location enquiry ---------- */
+.areas-enquiry-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 1rem + 4vw, 5rem); align-items: center;
+  padding: clamp(1.75rem, 1rem + 3vw, 3.75rem); border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow-soft);
+}
+.areas-enquiry-copy .section-title { max-width: 14ch; }
+.areas-enquiry-copy > p:not(.eyebrow) { margin: 0; max-width: 460px; color: var(--muted); }
+.areas-enquiry-form { padding: clamp(1.25rem, 1rem + 1vw, 2rem); border-radius: var(--radius); background: var(--ivory); box-shadow: inset 0 0 0 1px var(--line); }
+.areas-enquiry-form .field label { font-size: 1rem; }
+.areas-enquiry-hint { margin: 0.6rem 0 0; }
+.areas-enquiry-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+/* ---------- 9. CTA spacing ---------- */
+.page-areas .cta-band--page { margin-top: clamp(3.5rem, 2.5rem + 3vw, 5.5rem); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1199.98px) {
+  .areas-intro-note { left: 1rem; }
+  .areas-nri-points { grid-template-columns: 1fr; gap: 1.25rem; }
+}
+
+@media (max-width: 991.98px) {
+  .areas-intro-copy, .areas-nri-copy { max-width: none; margin-left: 0; }
+  .areas-intro-media .areas-media-frame { aspect-ratio: 16 / 10; }
+
+  .area-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+
+  .areas-pending { grid-template-columns: 1fr; }
+  .areas-pending-steps { border-left: 0; border-top: 1px solid var(--line); }
+
+  .areas-svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+
+  .areas-nri-visual { max-width: 560px; }
+  .areas-nri-points { grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; }
+
+  .areas-enquiry-card { grid-template-columns: 1fr; }
+  .areas-enquiry-copy .section-title { max-width: 20ch; }
+}
+
+@media (max-width: 767.98px) {
+  .areas-nri-points { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 575.98px) {
+  .areas-checks { flex-direction: column; gap: 0.6rem; }
+
+  .areas-intro-media { padding-bottom: 0; }
+  .areas-intro-media .areas-media-frame { aspect-ratio: 4 / 3; }
+  .areas-intro-note { position: relative; left: auto; bottom: auto; max-width: none; margin: -2.5rem 1rem 0; }
+
+  .area-cards { grid-template-columns: 1fr; }
+
+  .areas-pending-actions { flex-direction: column; align-items: stretch; }
+  .areas-pending-actions .btn { width: 100%; }
+  .areas-pending-actions .link-arrow { align-self: flex-start; }
+
+  .kerala-legend { flex-direction: column; gap: 0.6rem; }
+  .kerala-stage { padding: 1rem 0.5rem; }
+  .kerala-base-label { font-size: 15px; }
+
+  .areas-svc-grid { grid-template-columns: 1fr; }
+
+  .areas-nri-visual { padding-bottom: 3rem; }
+  .areas-nri-main { width: 88%; }
+  .areas-nri-main .areas-media-frame { aspect-ratio: 1 / 1; }
+  .areas-nri-inset { width: 58%; }
+  .areas-nri-tag--light { left: 0.9rem; top: 0.9rem; font-size: 0.72rem; }
+  .areas-nri-actions .btn { width: 100%; }
+
+  .areas-enquiry-card { border-radius: 12px; }
+  .areas-enquiry-actions { flex-direction: column; }
+  .areas-enquiry-actions .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .areas-media[data-reveal] img, .js [data-reveal] .areas-media-frame img { transform: none; }
+  .kerala-base-ring { animation: none; }
+}

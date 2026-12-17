@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Terms &amp; Conditions | Karyasthar Property Care{% endblock %}
+{% block meta_description %}Review the Terms and Conditions governing the use of the Karyasthar Property Care website, service enquiries, maintenance coordination and customer responsibilities.{% endblock %}
+{% block og_title %}Terms &amp; Conditions | Karyasthar Property Care{% endblock %}
+{% block og_description %}Review the Terms and Conditions governing the use of the Karyasthar Property Care website, service enquiries, maintenance coordination and customer responsibilities.{% endblock %}
+{% block body_class %}page-legal page-terms{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'css/pages/legal.css' %}?v={{ asset_version }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+      {"@type": "ListItem", "position": 2, "name": "Terms & Conditions", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'terms_conditions' %}"}
+    ]
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+{% with other_name='Privacy Policy' %}
+  {% url 'privacy_policy' as other_url %}
+  {% include 'sections/legal/hero.html' with page_name='Terms & Conditions' lead='Please read these terms carefully before using our website or submitting a property maintenance enquiry.' %}
+
+  <div class="section legal-body">
+    <div class="container-xl">
+      <div class="row">
+        <aside class="col-lg-4 col-xl-3 legal-aside">
+          {% include 'sections/legal/toc.html' %}
+        </aside>
+        <article class="col-lg-8 offset-xl-1 legal-article" aria-labelledby="page-title">
+          {% include 'sections/legal/terms_content.html' %}
+          {% include 'sections/legal/contact.html' with intro='If you have a question about these Terms, an enquiry, or work we are arranging for you, please contact us.' %}
+          {% include 'sections/legal/end.html' %}
+        </article>
+      </div>
+    </div>
+  </div>
+{% endwith %}
+{% endblock %}

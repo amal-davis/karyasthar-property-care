@@ -1,0 +1,55 @@
+{% load static %}
+<section class="section section--navy areas-nri" id="nri-homeowners" aria-labelledby="nri-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-6">
+        <div class="areas-nri-visual" data-reveal>
+          <figure class="areas-media areas-nri-main">
+            <div class="areas-media-frame">
+              <img src="{% static 'images/sections/intro-house-1200.webp' %}"
+                   srcset="{% static 'images/sections/intro-house-640.webp' %} 640w, {% static 'images/sections/intro-house-1200.webp' %} 1200w"
+                   sizes="(min-width: 992px) 38vw, 86vw" width="1200" height="800" loading="lazy" decoding="async"
+                   alt="A heritage two-storey Kerala house with a tiled roof and a wide lawn">
+            </div>
+            <figcaption class="areas-nri-tag"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg> Your home in Kerala</figcaption>
+          </figure>
+          <figure class="areas-media areas-nri-inset">
+            <div class="areas-media-frame">
+              <img src="{% static 'images/service-areas/abroad-flight-640.webp' %}"
+                   srcset="{% static 'images/service-areas/abroad-flight-640.webp' %} 640w, {% static 'images/service-areas/abroad-flight-1200.webp' %} 1200w"
+                   sizes="(min-width: 992px) 20vw, 50vw" width="640" height="480" loading="lazy" decoding="async"
+                   alt="The view from an aeroplane window of a wing over a city at sunset">
+            </div>
+            <figcaption class="areas-nri-tag areas-nri-tag--light"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg> Wherever you live</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="areas-nri-copy">
+          <p class="eyebrow eyebrow--light" data-reveal>For NRI Homeowners</p>
+          <h2 class="section-title" id="nri-title" data-reveal>Living Abroad? Your Kerala Home Still Deserves the Best Care.</h2>
+          <p class="lead-text" data-reveal>You do not need to be in Kerala to enquire about maintenance for your property.</p>
+          <p data-reveal>Whether you live in the Gulf, Europe, North America or elsewhere, you can tell us what your home needs, discuss it with our team and approve the work from where you are.</p>
+
+          <ul class="areas-nri-points">
+            {% for p in nri_points %}
+            <li data-reveal style="--reveal-delay: {% cycle '0s' '0.08s' %}">
+              <span class="areas-nri-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ p.icon }}"></use></svg></span>
+              <div>
+                <h3>{{ p.title }}</h3>
+                <p>{{ p.text }}</p>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+
+          <div class="areas-nri-actions" data-reveal>
+            <a class="btn btn-light btn-lg" href="{% url 'contact' %}#enquiry-form">Enquire From Abroad <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+            <a class="link-arrow link-arrow--light" href="{% url 'how_it_works' %}#homeowners-abroad">How it works from abroad <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

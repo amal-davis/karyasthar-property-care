@@ -43,7 +43,7 @@
       </li>
       {# 4. Visit #}
       <li data-reveal>
-        <a class="contact-card" href="{{ map_links.view }}" target="_blank" rel="noopener">
+        <a class="contact-card contact-card--visit" href="{{ map_links.view }}" target="_blank" rel="noopener">
           <span class="contact-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-map-pin"></use></svg></span>
           <span class="contact-card-label">Visit Us</span>
           <span class="contact-card-value">{% if contact.office_address %}{{ contact.office_address }}{% else %}{{ contact.address_lines|join:", " }}{% endif %}</span>

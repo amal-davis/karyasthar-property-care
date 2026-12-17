@@ -1,0 +1,35 @@
+{% load static %}
+<section class="section areas-intro" id="introduction" aria-labelledby="intro-title">
+  <div class="container-xl">
+    <div class="row align-items-center gx-lg-5 gy-5">
+      <div class="col-lg-6">
+        <div class="areas-intro-copy">
+          <p class="eyebrow" data-reveal>Introduction</p>
+          <h2 class="section-title" id="intro-title" data-reveal>Local Property Care, Wherever You Need Us.</h2>
+          <p class="lead-text" data-reveal>Karyasthar helps homeowners take care of the maintenance needs of their homes in our supported locations in Kerala, through one local point of contact.</p>
+          <p data-reveal>Many homeowners live far from the properties they own, in another Indian city or abroad. You can share your requirements remotely, and our local team coordinates the agreed work on the ground.</p>
+          <p data-reveal>We confirm coverage location by location. If you are not sure whether your property falls within our service area, just ask and we will give you a clear answer.</p>
+          <ul class="areas-checks" data-reveal>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> One local point of contact</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Enquire from anywhere</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg> Work agreed before it begins</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <figure class="areas-media areas-intro-media" data-reveal>
+          <div class="areas-media-frame">
+            <img src="{% static 'images/sections/story-interior-1200.webp' %}"
+                 srcset="{% static 'images/sections/story-interior-640.webp' %} 640w, {% static 'images/sections/story-interior-1200.webp' %} 1200w"
+                 sizes="(min-width: 992px) 46vw, 100vw" width="1200" height="633" loading="lazy" decoding="async"
+                 alt="A spacious living room with a grey sofa, large windows and indoor plants">
+          </div>
+          <figcaption class="areas-intro-note">
+            <span class="areas-intro-note-kicker"><svg class="icon" aria-hidden="true"><use href="#i-map-pin"></use></svg> Based in {{ base.name }}</span>
+            Looking after homes for owners who live near and far.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>

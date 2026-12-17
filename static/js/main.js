@@ -4,6 +4,8 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var desktopQuery = window.matchMedia('(min-width: 992px)');
+  var lenisSrc = document.currentScript && document.currentScript.getAttribute('data-lenis-src');
+  var lenis = null;  // the single smooth-scrolling instance, see "Smooth scrolling" below
 
   /* ---------- Header: scrolled state ---------- */
   var header = document.querySelector('[data-header]');
@@ -394,6 +396,7 @@
     toggle.setAttribute('aria-expanded', String(open));
     if (toggleLabel) toggleLabel.textContent = open ? 'Close menu' : 'Open menu';
     document.body.classList.toggle('nav-open', open);
+    if (lenis) { if (open) lenis.stop(); else lenis.start(); }
     if (open) {
       var first = nav.querySelector('a');
       if (first) first.focus({ preventScroll: true });
@@ -424,6 +427,123 @@
     desktopQuery.addEventListener('change', function (e) {
       if (e.matches) setNav(false);
     });
+  }
+
+  /* ---------- Smooth scrolling ----------
+     Lenis with the same settings as the Softverses CPL site (lerp 0.1). It only runs for a mouse or trackpad
+     without a reduced-motion preference: touch scrolling stays native, and so does everything else if the
+     script fails to load (the CSS smooth anchor scrolling then still applies). Lenis drives the real window
+     scroll, so the header, reveal and scroll-spy code above and below keep working unchanged. */
+  var smoothQuery = window.matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
+  var lenisLoad = null;
+  var smoothRequest = 0;
+
+  function loadLenis() {
+    if (window.Lenis) return Promise.resolve(window.Lenis);
+    if (!lenisLoad) {
+      lenisLoad = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = lenisSrc;
+        script.async = true;
+        script.onload = function () { if (window.Lenis) resolve(window.Lenis); else reject(new Error('Lenis missing')); };
+        script.onerror = reject;
+        document.head.appendChild(script);
+      }).catch(function (err) { lenisLoad = null; throw err; });
+    }
+    return lenisLoad;
+  }
+
+  function updateSmoothScroll() {
+    var request = ++smoothRequest;
+    if (!lenisSrc || !smoothQuery.matches) {
+      if (lenis) { lenis.destroy(); lenis = null; }
+      return;
+    }
+    loadLenis().then(function (Lenis) {
+      if (request !== smoothRequest || lenis) return;  // a newer check won, or it is already running
+      lenis = new Lenis({
+        autoRaf: true,
+        lerp: 0.1,
+        // A textarea with its own scrollbar keeps native wheel scrolling
+        prevent: function (node) { return node.tagName === 'TEXTAREA' && node.scrollHeight > node.clientHeight; }
+      });
+      if (document.body.classList.contains('nav-open')) lenis.stop();
+    }).catch(function () { /* stay on native scrolling */ });
+  }
+
+  updateSmoothScroll();
+  smoothQuery.addEventListener('change', updateSmoothScroll);
+
+  // Same-page anchor links: glide to the section (the header offset comes from scroll-padding-top and
+  // scroll-margin-top in the CSS), keep the URL and history entry, and move keyboard focus there.
+  document.addEventListener('click', function (e) {
+    if (!lenis || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var link = e.target.closest ? e.target.closest('a[href*="#"]') : null;
+    if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    if (link.origin !== location.origin || link.pathname !== location.pathname || link.search !== location.search) return;
+    var id;
+    try { id = decodeURIComponent(link.hash.slice(1)); } catch (err) { return; }
+    var target = id && document.getElementById(id);
+    if (!target || !target.getClientRects().length) return;
+    e.preventDefault();
+    if (link.hash !== location.hash) history.pushState(null, '', link.hash);
+    if (!target.hasAttribute('tabindex') && target.tabIndex < 0) {
+      target.setAttribute('tabindex', '-1');
+      target.addEventListener('blur', function () { target.removeAttribute('tabindex'); }, { once: true });
+    }
+    target.focus({ preventScroll: true });
+    lenis.scrollTo(target);
+  }, true);
+
+  // Back/forward: the browser restores the position itself; stop any glide still in progress
+  window.addEventListener('popstate', function () { if (lenis) lenis.reset(); });
+
+  /* ---------- Legal pages: table of contents ---------- */
+  var legalToc = document.querySelector('[data-legal-toc]');
+  if (legalToc) {
+    var tocPanel = legalToc.querySelector('[data-legal-toc-panel]');
+    var tocLinks = Array.prototype.slice.call(legalToc.querySelectorAll('a[href^="#"]'));
+
+    // Always open beside the article on desktop; a collapsed "On this page" panel on smaller screens
+    var syncTocPanel = function () { tocPanel.open = desktopQuery.matches; };
+    syncTocPanel();
+    desktopQuery.addEventListener('change', syncTocPanel);
+
+    // Small screens: close the panel when a section is chosen. Capture on window so it closes before the
+    // smooth-scroll handler measures where the section is.
+    window.addEventListener('click', function (e) {
+      if (!desktopQuery.matches && e.target.closest && e.target.closest('[data-legal-toc] a')) tocPanel.open = false;
+    }, true);
+
+    // A list taller than the window scrolls by itself, natively, instead of moving the page
+    var syncTocScroll = function () {
+      legalToc.toggleAttribute('data-lenis-prevent', desktopQuery.matches && legalToc.scrollHeight > legalToc.clientHeight + 1);
+    };
+    syncTocScroll();
+    window.addEventListener('resize', syncTocScroll, { passive: true });
+
+    // Highlight the section being read
+    if ('IntersectionObserver' in window) {
+      var tocTargets = tocLinks.map(function (link) {
+        return { link: link, section: document.getElementById(link.getAttribute('href').slice(1)) };
+      }).filter(function (t) { return t.section; });
+      var setActiveToc = function (section) {
+        tocTargets.forEach(function (t) {
+          var on = t.section === section;
+          t.link.classList.toggle('is-active', on);
+          if (on) t.link.setAttribute('aria-current', 'location'); else t.link.removeAttribute('aria-current');
+          // Keep the active entry visible when the list scrolls by itself (it never scrolls the page)
+          if (on && legalToc.scrollHeight > legalToc.clientHeight) {
+            var top = t.link.offsetTop, view = legalToc.clientHeight;
+            if (top < legalToc.scrollTop + 40 || top > legalToc.scrollTop + view - 60) legalToc.scrollTop = top - view / 2;
+          }
+        });
+      };
+      var tocSpy = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { if (entry.isIntersecting) setActiveToc(entry.target); });
+      }, { rootMargin: '-25% 0px -65% 0px' });
+      tocTargets.forEach(function (t) { tocSpy.observe(t.section); });
+    }
   }
 
   /* ---------- Scroll spy for nav links ---------- */

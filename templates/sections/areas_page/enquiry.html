@@ -1,0 +1,25 @@
+{% comment %} Uses the existing enquiry system: this box only opens the Contact page form with the
+   property location filled in (GET /contact/?location=...). Nothing is submitted from here. {% endcomment %}
+<section class="section areas-enquiry" id="location-enquiry" aria-labelledby="location-enquiry-title">
+  <div class="container-xl">
+    <div class="areas-enquiry-card" data-reveal>
+      <div class="areas-enquiry-copy">
+        <p class="eyebrow">Location Enquiry</p>
+        <h2 class="section-title" id="location-enquiry-title">Don't See Your Location Listed?</h2>
+        <p>Let us know where your property is located. Our team can discuss your requirements and confirm whether assistance is available in your area.</p>
+      </div>
+
+      <form class="areas-enquiry-form" action="{% url 'contact' %}#enquiry-form" method="get">
+        <div class="field">
+          <label for="area-location">Where is your property?</label>
+          <input id="area-location" name="location" type="text" maxlength="160" autocomplete="off" placeholder="e.g. town or district in Kerala">
+          <p class="field-hint areas-enquiry-hint">This opens our enquiry form with the location filled in. Nothing is sent until you submit that form.</p>
+        </div>
+        <div class="areas-enquiry-actions">
+          <button class="btn btn-primary btn-lg" type="submit">Submit an Enquiry <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+          <a class="btn btn-outline btn-lg" href="{% url 'contact' %}">Contact Us</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>

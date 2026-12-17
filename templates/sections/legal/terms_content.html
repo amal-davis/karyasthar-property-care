@@ -1,0 +1,174 @@
+{% comment %}
+  Terms & Conditions wording. DRAFT: to be reviewed by the client and an Indian legal professional before
+  publication (docs/legal-review-checklist.md). Commercial terms (payments, cancellation, who carries out the
+  work, governing law) come from LEGAL in core/content.py; while they are unconfirmed the text says they are
+  agreed with the customer before work begins, and invents nothing.
+  Headings and ids must match TERMS_SECTIONS in core/content.py.
+{% endcomment %}
+<p class="legal-lead">These Terms &amp; Conditions (&ldquo;Terms&rdquo;) govern your use of the Karyasthar Property Care website and explain how enquiries, proposals and approved services are handled.</p>
+
+<section class="legal-section" id="acceptance" aria-labelledby="acceptance-title">
+  <h2 id="acceptance-title">Introduction and Acceptance</h2>
+  <p>By using this website, you agree to these Terms. If you do not agree with them, please do not use the website.</p>
+  <p>These Terms cover three separate stages, and it is important to understand the difference between them:</p>
+  <ul>
+    <li><strong>Using the website:</strong> browsing our pages and reading the information on them.</li>
+    <li><strong>Sending an enquiry:</strong> asking us about services for your property. An enquiry is a request for information and a discussion. It is not a booking, and it does not create a contract for services.</li>
+    <li><strong>Agreed services:</strong> work at your property goes ahead only after a scope of work and estimated cost have been shared with you and you have approved them. The arrangements agreed with you for that work apply together with these Terms. If they conflict, the arrangements specifically agreed with you take priority.</li>
+  </ul>
+</section>
+
+<section class="legal-section" id="about-us" aria-labelledby="about-us-title">
+  <h2 id="about-us-title">About Karyasthar Property Care</h2>
+  <p>Karyasthar Property Care{% if legal.legal_entity_name %} is a trading name of {{ legal.legal_entity_name }}, and{% endif %} is a property care business based in Thiruvananthapuram, Kerala. We help homeowners, including those who live elsewhere in India or abroad, look after their homes in Kerala by arranging and coordinating maintenance such as plumbing, electrical maintenance, home cleaning, general repairs, garden maintenance and general property maintenance. You can read more on our <a href="{% url 'services' %}">Our Services</a> page.</p>
+</section>
+
+<section class="legal-section" id="website-use" aria-labelledby="website-use-title">
+  <h2 id="website-use-title">Using Our Website</h2>
+  <p>When you use this website, you agree to:</p>
+  <ul>
+    <li>provide accurate and up-to-date information when you contact us, and share only information you are entitled to share;</li>
+    <li>use the website only for lawful purposes;</li>
+    <li>not use the enquiry form to send spam or misleading, offensive or unlawful content, or to send enquiries in someone else's name without their permission;</li>
+    <li>not attempt to gain unauthorised access to the website, its servers or its data; and</li>
+    <li>not interfere with or disrupt the website, for example through malicious code, automated tools or excessive requests.</li>
+  </ul>
+  <p>We may block or remove submissions that misuse the website.</p>
+</section>
+
+<section class="legal-section" id="enquiries" aria-labelledby="enquiries-title">
+  <h2 id="enquiries-title">Enquiries and Service Requests</h2>
+  <p>An enquiry sent through our website, by phone, by email or on WhatsApp is a request for information or a discussion about your property. In particular:</p>
+  <ul>
+    <li>an enquiry is not an automatic booking;</li>
+    <li>sending an enquiry does not guarantee that a service is available or that we will carry out the work;</li>
+    <li>we may contact you, using your preferred method where possible, to understand your requirements; and</li>
+    <li>whether we can take on the work depends on availability, the property's location, the nature of the work and a scope agreed with you.</li>
+  </ul>
+  <p>We may decline an enquiry, for example if the location or the work is outside what we can support. We aim to respond to enquiries promptly, but we do not guarantee a specific response time.</p>
+</section>
+
+<section class="legal-section" id="service-areas" aria-labelledby="service-areas-title">
+  <h2 id="service-areas-title">Service Availability and Coverage</h2>
+  <p>We are based in Thiruvananthapuram. The locations we can currently serve are shown on our <a href="{% url 'service_areas' %}">Service Areas</a> page and may change over time. We do not cover every location in Kerala.</p>
+  <p>You are welcome to enquire about a location that is not listed. We will confirm whether we can help before any work is agreed.</p>
+</section>
+
+<section class="legal-section" id="proposals" aria-labelledby="proposals-title">
+  <h2 id="proposals-title">Quotations and Service Proposals</h2>
+  <p>Our process works as follows:</p>
+  <ol class="legal-steps">
+    <li>You send us an enquiry.</li>
+    <li>We discuss your requirements with you.</li>
+    <li>We share the proposed scope of work and its estimated cost.</li>
+    <li>You review the proposal and decide whether to go ahead.</li>
+    <li>Work proceeds only after you have approved it and the necessary arrangements have been agreed.</li>
+  </ol>
+  <p>Estimates are based on the information available at the time. If the work turns out to be different once the property has been seen, we will discuss any changes with you before going ahead.</p>
+</section>
+
+<section class="legal-section" id="scope-of-work" aria-labelledby="scope-of-work-title">
+  <h2 id="scope-of-work-title">Approval and Scope of Work</h2>
+  <ul>
+    <li>Work is carried out according to the scope you have approved.</li>
+    <li>If additional work or changes appear necessary, we will tell you first. Additional work needs your separate approval and may change the estimated cost.</li>
+    <li>Work outside the approved scope is not treated as accepted by you unless you have approved it.</li>
+    <li>The agreed work covers only what is in the approved scope. Unless agreed otherwise, it does not include inspecting or repairing other parts of the property.</li>
+  </ul>
+</section>
+
+<section class="legal-section" id="pricing-and-payments" aria-labelledby="pricing-and-payments-title">
+  <h2 id="pricing-and-payments-title">Pricing and Payments</h2>
+  <ul>
+    <li><strong>Estimates:</strong> this website does not show fixed prices. Costs depend on the property and the work required, and are shared with you as an estimate before any work begins.</li>
+    {% if legal.payment_terms %}
+    <li><strong>Payment terms:</strong> {{ legal.payment_terms }}</li>
+    {% else %}
+    <li><strong>Payment terms:</strong> the amount, the accepted payment methods, when payment is due and whether any advance is needed are communicated with your estimate and agreed with you before work begins.</li>
+    {% endif %}
+    <li><strong>Taxes:</strong> where taxes apply, this will be shown in the estimate or invoice.</li>
+    <li><strong>Additional work:</strong> any additional work is charged only as separately agreed with you.</li>
+  </ul>
+  <p>We do not accept payments, bookings or subscriptions through this website.</p>
+</section>
+
+<section class="legal-section" id="scheduling-and-access" aria-labelledby="scheduling-and-access-title">
+  <h2 id="scheduling-and-access-title">Scheduling and Property Access</h2>
+  <ul>
+    <li><strong>Timing:</strong> the date and time of work are agreed with you. They may need to change because of availability, weather, materials or access, in which case we will let you know and agree a new time.</li>
+    <li><strong>Access:</strong> you are responsible for arranging access to the property, for example by being present, by authorising a family member or other representative, or through another arrangement agreed with us.</li>
+    <li><strong>Keys:</strong> if keys or other means of access need to be handed over, how they are handed over, kept and returned will be agreed with you in advance.</li>
+    <li><strong>Permissions:</strong> you must make sure you are entitled to allow the work at the property, and that any permissions needed, such as from the owner or a residents' association, are in place.</li>
+    <li><strong>Changes:</strong> please tell us as soon as possible about anything that affects the agreed timing or access.</li>
+  </ul>
+</section>
+
+<section class="legal-section" id="customer-responsibilities" aria-labelledby="customer-responsibilities-title">
+  <h2 id="customer-responsibilities-title">Your Responsibilities</h2>
+  <p>To help us arrange the work properly, you agree to:</p>
+  <ul>
+    <li>provide accurate information about your property;</li>
+    <li>explain clearly the maintenance work you are requesting;</li>
+    <li>provide the necessary access and permissions;</li>
+    <li>review and approve the agreed scope and estimate before work begins;</li>
+    <li>tell us about anything relevant to safety or the property, such as known electrical or structural problems, hazards, pets or areas that should not be entered; and</li>
+    <li>make payments according to the arrangements agreed with you.</li>
+  </ul>
+</section>
+
+<section class="legal-section" id="cancellation" aria-labelledby="cancellation-title">
+  <h2 id="cancellation-title">Cancellation and Rescheduling</h2>
+  {% if legal.cancellation_policy %}
+  <p>{{ legal.cancellation_policy }}</p>
+  {% else %}
+  <p>If you need to cancel or reschedule approved work, please let us know as early as possible. Any cancellation or rescheduling terms that apply to your work, including any charges, will be explained and agreed with you before work begins.</p>
+  {% endif %}
+  <p>We may also need to reschedule or cancel work, for example because of availability, safety concerns, weather or problems with access. If so, we will contact you to agree the next steps.</p>
+</section>
+
+<section class="legal-section" id="service-providers" aria-labelledby="service-providers-title">
+  <h2 id="service-providers-title">Who Carries Out the Work</h2>
+  {% if legal.service_provider_model %}
+  <p>{{ legal.service_provider_model }}</p>
+  {% else %}
+  <p>Depending on the job, work may be carried out by members of our team or by skilled workers and service providers we coordinate. If you would like to know who will carry out your work, please ask before it begins.</p>
+  {% endif %}
+  <p>Our role, and the responsibilities of the people carrying out the work, will be explained to you as part of the arrangements agreed for that work.</p>
+</section>
+
+<section class="legal-section" id="liability" aria-labelledby="liability-title">
+  <h2 id="liability-title">Property Damage and Liability</h2>
+  <p>We take reasonable care in arranging, coordinating and carrying out approved work.</p>
+  <p>If you believe your property has been damaged, or you are unhappy with the work, please tell us as soon as possible, ideally with details and photographs, so that we can look into it with you.</p>
+  <p>Responsibility for any loss or damage depends on the circumstances, the arrangements agreed for the work and applicable law. Nothing in these Terms excludes or limits any liability that cannot be excluded or limited under applicable law, or affects your rights under the Consumer Protection Act, 2019.</p>
+</section>
+
+<section class="legal-section" id="website-information" aria-labelledby="website-information-title">
+  <h2 id="website-information-title">Information on This Website</h2>
+  <p>The content of this website is for general information only. It is not an offer to provide any particular service. Service availability, pricing and scope are confirmed separately for each enquiry.</p>
+  <p>We try to keep the website accurate and up to date, but it may sometimes contain errors or out-of-date information, and some content, such as maps of service areas, is illustrative. We may change the website at any time.</p>
+</section>
+
+<section class="legal-section" id="intellectual-property" aria-labelledby="intellectual-property-title">
+  <h2 id="intellectual-property-title">Intellectual Property</h2>
+  <p>The content of this website, including its text, the Karyasthar name and logo, graphics and design, belongs to Karyasthar Property Care or is used with permission. Some photographs are supplied by third parties and are used under their licences, and those rights remain with their owners.</p>
+  <p>You may view and print pages from this website for your own personal, non-commercial use. You may not copy, reproduce, republish or use our content or branding for any other purpose without our written permission.</p>
+</section>
+
+<section class="legal-section" id="privacy" aria-labelledby="privacy-title">
+  <h2 id="privacy-title">Privacy</h2>
+  <p>Our <a href="{% url 'privacy_policy' %}">Privacy Policy</a> explains how we collect, use and protect the personal information you share with us when you use this website or send us an enquiry.</p>
+</section>
+
+<section class="legal-section" id="changes" aria-labelledby="changes-title">
+  <h2 id="changes-title">Changes to These Terms</h2>
+  <p>We may update these Terms from time to time. The latest version will always be published on this page{% if last_updated %}, with the date it was last updated shown at the top{% endif %}. Subject to applicable law, updated Terms apply from the date they are published. They do not change arrangements already agreed with you for specific work unless you agree to the change.</p>
+</section>
+
+<section class="legal-section" id="governing-law" aria-labelledby="governing-law-title">
+  <h2 id="governing-law-title">Governing Law and Disputes</h2>
+  {% if legal.governing_law %}
+  <p>These Terms are governed by {{ legal.governing_law }}.{% if legal.jurisdiction %} Subject to applicable law, disputes relating to them will be subject to the jurisdiction of {{ legal.jurisdiction }}.{% endif %}</p>
+  {% endif %}
+  <p>If you have a concern or a dispute, please contact us first so that we can try to resolve it fairly and promptly. Nothing in these Terms affects any rights you have under applicable law.</p>
+</section>

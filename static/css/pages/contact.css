@@ -177,7 +177,7 @@ a.contact-card:hover .contact-card-action .icon { transform: translateX(3px); }
 }
 
 @media (max-width: 991.98px) {
-  .whatsapp-inner { grid-template-columns: 1fr; }
+  .whatsapp-inner { grid-template-columns: minmax(0, 1fr); }
   .chat-preview { max-width: 460px; transform: none; }
   .next-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
   .next-steps li { flex-direction: column; gap: 0.5rem; padding: 0; }
@@ -203,6 +203,18 @@ a.contact-card:hover .contact-card-action .icon { transform: translateX(3px); }
   .contact-card-icon { grid-row: 1 / 4; width: 48px; height: 48px; margin: 0; }
   .contact-card-value { margin-bottom: 0.6rem; font-size: 1.05rem; }
   .contact-card-action, .contact-card-pending { margin-top: 0; }
+  /* Visit Us has an extra row (the pending-address note), so the map link would otherwise be auto-placed into the
+     48px icon column. Keep the address text in column 2 and give the link its own full-width row below a divider. */
+  .contact-card--visit { grid-template-columns: 48px minmax(0, 1fr); }
+  .contact-card--visit > .contact-card-label,
+  .contact-card--visit > .contact-card-value,
+  .contact-card--visit > .contact-card-pending { grid-column: 2; min-width: 0; }
+  .contact-card--visit > .contact-card-pending { justify-self: start; }
+  .contact-card--visit > .contact-card-action {
+    grid-column: 1 / -1; display: flex; min-height: 44px; margin-top: 0.35rem; padding-top: 0.85rem;
+    border-top: 1px solid var(--line); white-space: nowrap;
+  }
+  .contact-card--visit > .contact-card-action .icon { flex-shrink: 0; }
 
   .contact-enquiry .container-xl { padding-left: 0.75rem; padding-right: 0.75rem; }
   .contact-enquiry .enquiry-aside { padding: 0 0.5rem; }
@@ -214,10 +226,15 @@ a.contact-card:hover .contact-card-action .icon { transform: translateX(3px); }
   .check-grid .choice-box { min-height: 50px; }
 
   .whatsapp-band { border-radius: 12px; }
-  .whatsapp-actions .btn { width: 100%; }
+  .whatsapp-actions .btn { width: 100%; white-space: normal; text-align: center; }
   .chat-bubble { max-width: 94%; }
 
   .office-card { padding: 1.15rem 1.25rem; }
+}
+
+/* The single word "Thiruvananthapuram." is wider than the column at the 32px minimum heading size on 320-374px phones. */
+@media (max-width: 374.98px) {
+  .contact-location .section-title { font-size: 1.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

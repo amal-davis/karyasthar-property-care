@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Service Areas | Karyasthar Property Care{% endblock %}
+{% block meta_description %}Explore the service locations of Karyasthar Property Care in Kerala. Get reliable property maintenance support for your home, wherever you live.{% endblock %}
+{% block og_title %}Service Areas | Karyasthar Property Care{% endblock %}
+{% block og_description %}Explore the service locations of Karyasthar Property Care in Kerala. Get reliable property maintenance support for your home, wherever you live.{% endblock %}
+{% block og_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'images/service-areas/areas-hero-1920.webp' %}">
+  <meta property="og:image:alt" content="A traditional houseboat on a Kerala backwater lined with coconut palms">{% endblock %}
+{% block body_class %}page-areas{% endblock %}
+
+{% block extra_head %}
+  <link rel="preload" as="image" type="image/webp"
+        imagesrcset="{% static 'images/service-areas/areas-hero-960.webp' %} 960w, {% static 'images/service-areas/areas-hero-1920.webp' %} 1920w"
+        imagesizes="100vw" fetchpriority="high">
+  <link rel="stylesheet" href="{% static 'css/pages/areas.css' %}?v={{ asset_version }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        "mainEntity": [{% for faq in faqs %}
+          {"@type": "Question", "name": "{{ faq.question|escapejs }}", "acceptedAnswer": {"@type": "Answer", "text": "{{ faq.answer|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {"@type": "ListItem", "position": 1, "name": "Home", "item": "{{ request.scheme }}://{{ request.get_host }}{% url 'home' %}"},
+          {"@type": "ListItem", "position": 2, "name": "Service Areas", "item": "{{ request.build_absolute_uri }}"}
+        ]
+      }
+    ]
+  }
+  </script>
+{% endblock %}
+
+{% block content %}
+  {% include 'sections/areas_page/hero.html' %}
+  {% include 'sections/areas_page/intro.html' %}
+  {% include 'sections/areas_page/locations.html' %}
+  {% include 'sections/areas_page/coverage.html' %}
+  {% include 'sections/areas_page/services.html' %}
+  {% include 'sections/areas_page/nri.html' %}
+  {% include 'sections/areas_page/enquiry.html' %}
+  {% include 'sections/areas_page/faq.html' %}
+  {% include 'sections/areas_page/cta.html' %}
+{% endblock %}

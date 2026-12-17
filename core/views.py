@@ -1,5 +1,5 @@
 from datetime import timedelta
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from django.db import DatabaseError
 from django.shortcuts import redirect, render
@@ -9,6 +9,27 @@ from django.utils import timezone
 from . import content
 from .forms import COUNTRY_CODES, EnquiryForm, new_form_timestamp
 from .models import Enquiry
+
+
+def confirmed_areas():
+    """Service locations the business has confirmed. Unconfirmed ones are never shown as coverage."""
+    return [area for area in content.SERVICE_AREAS if area.get('confirmed')]
+
+
+# Kerala map projection, matching the outline path in
+# templates/sections/areas_page/kerala_map.html (viewBox 0 0 310 490).
+KERALA_MAP_ORIGIN = (74.55, 12.98)   # (longitude, latitude) of the viewBox's top-left corner
+KERALA_MAP_SCALE = 100               # viewBox units per degree
+
+
+def kerala_point(lat, lng):
+    return {'x': round((lng - KERALA_MAP_ORIGIN[0]) * KERALA_MAP_SCALE, 1),
+            'y': round((KERALA_MAP_ORIGIN[1] - lat) * KERALA_MAP_SCALE, 1)}
+
+
+def location_enquiry_url(location):
+    """Contact page form with the property location already filled in."""
+    return f"{reverse('contact')}?{urlencode({'location': location})}#enquiry-form"
 
 
 def home(request):
@@ -44,8 +65,8 @@ def services(request):
         'catalogue': content.SERVICE_CATALOGUE,
         'maintenance_reasons': content.MAINTENANCE_REASONS,
         'steps': content.SERVICE_STEPS,
-        'service_areas': content.SERVICE_AREAS,
-        'areas_confirmed': content.SERVICE_AREAS_CONFIRMED,
+        'service_areas': confirmed_areas(),
+        'areas_confirmed': bool(confirmed_areas()),
         'faqs': content.SERVICE_FAQS,
     }
     return render(request, 'services.html', context)
@@ -68,8 +89,9 @@ def how_it_works(request):
 
 def why_choose_us(request):
     faqs = [dict(f) for f in content.WHY_FAQS]
-    if content.SERVICE_AREAS_CONFIRMED and content.SERVICE_AREAS:
-        names = ', '.join(a['name'] for a in content.SERVICE_AREAS)
+    areas = confirmed_areas()
+    if areas:
+        names = ', '.join(a['name'] for a in areas)
         faqs[-1]['answer'] = (f'We currently cover {names} in Thiruvananthapuram. Property elsewhere in the city? '
                               'Mention its location in your enquiry and our team will confirm whether we can help.')
     points = list(content.TRANSPARENCY_POINTS)
@@ -85,8 +107,67 @@ def why_choose_us(request):
     return render(request, 'why_choose_us.html', context)
 
 
+def service_areas(request):
+    areas = []
+    for area in confirmed_areas():
+        place = f"{area['name']}, {area['district']}"
+        areas.append({**area, **kerala_point(area['lat'], area['lng']), 'place': place,
+                      'enquiry_url': location_enquiry_url(place),
+                      'has_city_pin': area.get('x') is not None and area.get('y') is not None})
+
+    faqs = [dict(f) for f in content.AREA_FAQS]
+    if areas:
+        names = ', '.join(a['place'] for a in areas)
+        faqs[0]['answer'] = (f'We currently serve {names}. Property somewhere else? Mention its location in your '
+                             'enquiry and our team will confirm whether we can help.')
+
+    base = content.SERVICE_BASE
+    context = {
+        'areas': areas,
+        # City-level map: only confirmed locations that have a pin position on it.
+        'city_areas': [{'name': a['name'], 'x': a['x'], 'y': a['y']} for a in areas if a['has_city_pin']],
+        'base': {**base, **kerala_point(base['lat'], base['lng'])},
+        'base_enquiry_url': location_enquiry_url(base['name']),
+        'services': content.SERVICE_CATALOGUE,
+        'nri_points': content.AREA_NRI_POINTS,
+        'faqs': faqs,
+    }
+    return render(request, 'service_areas.html', context)
+
+
+def legal_contact():
+    """Contact details for the legal pages: only confirmed values, never placeholders."""
+    legal, contact = content.LEGAL, content.CONTACT
+    confirmed = not contact.get('is_placeholder')
+    return {
+        'entity': legal['legal_entity_name'] or 'Karyasthar Property Care',
+        'person': legal['privacy_contact_name'],
+        'email': legal['privacy_email'] or (contact.get('email') if confirmed else None),
+        'phone': contact.get('phone_display') if confirmed and contact.get('phone_href') else None,
+        'phone_href': contact.get('phone_href') if confirmed else None,
+        'address': legal['business_address'] or contact.get('office_address') or None,
+        'city': 'Thiruvananthapuram, Kerala, India',
+    }
+
+
+def legal_page(request, template, sections, last_updated):
+    context = {
+        'legal': content.LEGAL,
+        'legal_contact': legal_contact(),
+        'sections': sections,
+        'last_updated': last_updated,
+        # Pages that embed a Google Map, so the Privacy Policy names them accurately
+        'map_pages': ['Home', 'Our Services', 'Contact'],
+    }
+    return render(request, template, context)
+
+
 def privacy_policy(request):
-    return render(request, 'privacy_policy.html')
+    return legal_page(request, 'privacy_policy.html', content.PRIVACY_SECTIONS, content.LEGAL['privacy_last_updated'])
+
+
+def terms_conditions(request):
+    return legal_page(request, 'terms_conditions.html', content.TERMS_SECTIONS, content.LEGAL['terms_last_updated'])
 
 
 def contact(request):
@@ -122,7 +203,10 @@ def contact(request):
         # "Request This Service" links (e.g. /contact/?service=plumbing) tick that service.
         valid = dict(Enquiry.SERVICES)
         preselected = [v for v in request.GET.getlist('service') if v in valid][:3]
-        form = EnquiryForm(initial={'form_ts': new_form_timestamp(), 'services': preselected})
+        # "Enquire About This Location" links and the Service Areas location box fill in the property location.
+        location = ' '.join(request.GET.get('location', '').split())[:160]
+        form = EnquiryForm(initial={'form_ts': new_form_timestamp(), 'services': preselected,
+                                    'property_location': location})
 
     whatsapp = content.CONTACT.get('whatsapp_number', '')
     context = {

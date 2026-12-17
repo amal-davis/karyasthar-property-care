@@ -57,8 +57,8 @@ HERO_SLIDES = [
         'title_lines': ['Are you abroad?', 'Your home is safe with us.'],
         'text': 'Wherever life takes you, we ensure your home receives the care and attention it deserves.',
         'image': 'images/hero/hero-villa',
-        'alt': 'A contemporary two-storey home at dusk, its lights on, set in a green lawn beneath a large tree',
-        'position': '62% 50%',
+        'alt': 'A traditional Kerala home with a sloping tiled roof, reached by a stone path through a well-kept tropical garden',
+        'position': '50% 45%',
         'primary': {'label': 'Request a Service', 'href': '#enquiry'},
         'secondary': {'label': 'Explore Our Services', 'href': '#services'},
     },
@@ -70,8 +70,8 @@ HERO_SLIDES = [
         'title_lang': 'ml',  # Malayalam: rendered in Noto Sans Malayalam
         'text': "From plumbing and electrical repairs to cleaning and regular maintenance, we've got your property covered.",
         'image': 'images/hero/hero-interior',
-        'alt': 'A bright, well-kept contemporary living room with a timber feature wall and open kitchen',
-        'position': '70% 55%',
+        'alt': 'A bright, well-kept Kerala home interior with a timber dining table, open kitchen and garden doors',
+        'position': '55% 50%',
         'primary': {'label': 'Discover Our Services', 'href': '#services'},
         'secondary': {'label': 'Contact Us', 'href': '#contact'},
     },
@@ -82,8 +82,8 @@ HERO_SLIDES = [
         'title_lines': ['Karyasthar', 'The ultimate word in services'],
         'text': 'Reliable local property care for homeowners living abroad. Your home stays in good hands.',
         'image': 'images/hero/hero-roof-care',
-        'alt': 'A maintenance professional wearing a safety harness carrying out roof upkeep on a family home',
-        'position': '72% 40%',
+        'alt': 'A two-storey Kerala home with a red tiled roof, set among areca palms beside green paddy fields',
+        'position': '50% 78%',
         'primary': {'label': 'Talk to Our Team', 'href': '#contact'},
         'secondary': {'label': 'Learn More', 'href': '#about'},
     },
@@ -146,7 +146,7 @@ SERVICES = [
         'short': 'Property care',
         'icon': 'home',
         'image': 'images/services/property',
-        'alt': 'Two-storey house with a sloping roof, lawn and palm trees',
+        'alt': 'The tiled verandah and courtyard of a traditional Kerala home',
         'description': 'Planned upkeep for your whole property. We coordinate the work you need, one-time or on a regular basis.',
         'includes': ['Periodic property visits', 'Upkeep of unoccupied homes', 'Coordinating multiple services', 'Updates shared with you'],
     },
@@ -168,16 +168,53 @@ REASONS = [
     {'icon': 'heart', 'title': 'Customer-Focused Approach', 'text': 'We look after your home the way you would want it looked after.'},
 ]
 
+# ---------------------------------------------------------------------------
+# Service areas: the ONE list of locations for the whole site.
 # PLACEHOLDER: proposed coverage only; confirm with the business before launch.
-# x / y place each pin on the illustrative map (viewBox 520 x 440), roughly
-# following each locality's real position. Not to scale.
+#
+# 'confirmed': set to True only once the business confirms it serves that
+#   location. The Service Areas page (/service-areas/) shows a location card and
+#   map marker ONLY for confirmed entries, and the Services and Why Choose Us
+#   pages list only confirmed entries as current coverage. Unconfirmed entries
+#   stay hidden there. (The homepage and Contact page show this list as
+#   "proposed coverage areas, to be confirmed".)
+# To add a location, copy an entry and fill in every field. To remove one,
+#   delete its entry.
+# 'lat' / 'lng': real coordinates; they place the marker on the Kerala map.
+# 'x' / 'y': pin position on the illustrated Thiruvananthapuram map
+#   (viewBox 520 x 440), roughly following the real position. Not to scale.
+#   Locations outside the city: leave x / y as None (Kerala map only).
+# 'description': PLACEHOLDER copy; keep it factual, with no response times or
+#   guarantees.
+# 'image': a photo from static/images/ without the '-640.webp' / '-1200.webp'
+#   suffix. PLACEHOLDER: replace with a real photo of the area if available.
+# ---------------------------------------------------------------------------
 SERVICE_AREAS = [
-    {'name': 'Kazhakkoottam', 'x': 112, 'y': 78},
-    {'name': 'Sreekaryam', 'x': 250, 'y': 142},
-    {'name': 'Pattom', 'x': 318, 'y': 226},
-    {'name': 'Kowdiar', 'x': 400, 'y': 204},
-    {'name': 'Vazhuthacaud', 'x': 376, 'y': 300},
+    {'slug': 'kazhakkoottam', 'name': 'Kazhakkoottam', 'district': 'Thiruvananthapuram', 'confirmed': False,
+     'lat': 8.5672, 'lng': 76.8735, 'x': 112, 'y': 78,
+     'description': 'Maintenance support for homes and apartments in and around Kazhakkoottam.',
+     'image': 'images/sections/intro-house', 'alt': 'A heritage two-storey Kerala house with a tiled roof and a wide lawn'},
+    {'slug': 'sreekaryam', 'name': 'Sreekaryam', 'district': 'Thiruvananthapuram', 'confirmed': False,
+     'lat': 8.5480, 'lng': 76.9170, 'x': 250, 'y': 142,
+     'description': 'Maintenance support for homes and apartments in and around Sreekaryam.',
+     'image': 'images/services/property', 'alt': 'The tiled verandah and courtyard of a traditional Kerala home'},
+    {'slug': 'pattom', 'name': 'Pattom', 'district': 'Thiruvananthapuram', 'confirmed': False,
+     'lat': 8.5222, 'lng': 76.9420, 'x': 318, 'y': 226,
+     'description': 'Maintenance support for homes and apartments in and around Pattom.',
+     'image': 'images/about/vision', 'alt': 'A tiled-roof Kerala home behind a garden path lined with potted plants'},
+    {'slug': 'kowdiar', 'name': 'Kowdiar', 'district': 'Thiruvananthapuram', 'confirmed': False,
+     'lat': 8.5212, 'lng': 76.9600, 'x': 400, 'y': 204,
+     'description': 'Maintenance support for homes and apartments in and around Kowdiar.',
+     'image': 'images/about/who-we-are', 'alt': 'An older two-storey Kerala house with a tiled roof among coconut palms'},
+    {'slug': 'vazhuthacaud', 'name': 'Vazhuthacaud', 'district': 'Thiruvananthapuram', 'confirmed': False,
+     'lat': 8.4975, 'lng': 76.9620, 'x': 376, 'y': 300,
+     'description': 'Maintenance support for homes and apartments in and around Vazhuthacaud.',
+     'image': 'images/sections/cta-villa', 'alt': 'A two-storey Kerala home with a stone-paved drive and a leafy garden'},
 ]
+
+# Where the business is based (from CONTACT). Shown on the Service Areas page as
+# "Our base", which is not the same thing as confirmed service coverage.
+SERVICE_BASE = {'name': 'Thiruvananthapuram', 'lat': 8.5241, 'lng': 76.9366}
 
 # PLACEHOLDER: sample testimonials only. They are labelled as samples on the page.
 # Replace them with real, consented client reviews, then set `is_sample` to False.
@@ -437,7 +474,7 @@ SERVICE_CATALOGUE = [
         'enquiry_value': 'property-maintenance',
         'summary': "Support your property's overall upkeep through general maintenance, condition checks and coordination of essential repair requirements.",
         'card_image': 'images/services/property',
-        'card_alt': 'Two-storey house with a sloping roof, lawn and palm trees',
+        'card_alt': 'The tiled verandah and courtyard of a traditional Kerala home',
         'detail_image': 'images/services-page/detail-property',
         'detail_alt': 'House keys resting beside a small model of a home',
         'intro': 'For homeowners who want one point of contact for the whole property, we help with general upkeep, condition checks and coordinating the repairs your home needs.',
@@ -471,9 +508,9 @@ SERVICE_STEPS = [
     {'number': '04', 'title': 'Get Your Property Maintained', 'text': 'Our team coordinates the approved maintenance work.'},
 ]
 
-# Set to True only once the business has confirmed the areas in SERVICE_AREAS.
-# Until then the Services page does not present them as confirmed coverage.
-SERVICE_AREAS_CONFIRMED = False
+# True as soon as any entry in SERVICE_AREAS has 'confirmed': True. Do not set by
+# hand: confirm locations one by one in SERVICE_AREAS instead.
+SERVICE_AREAS_CONFIRMED = any(area['confirmed'] for area in SERVICE_AREAS)
 
 SERVICE_FAQS = [
     {'question': 'Can I request multiple maintenance services together?',
@@ -645,3 +682,122 @@ HOW_FAQS = [
 
 WORK_UPDATES_POINT = {'icon': 'layers', 'title': 'Work Updates',
                       'text': 'Photographs of completed work can be shared with you after maintenance visits.'}
+
+
+# ---------------------------------------------------------------------------
+# Service Areas page (/service-areas/)
+# ---------------------------------------------------------------------------
+# Locations come from SERVICE_AREAS above; only confirmed ones are shown.
+# Do not claim coverage, response times, 24/7 availability, real-time
+# monitoring or automated property reports unless the business confirms them.
+AREA_NRI_POINTS = [
+    {'icon': 'globe', 'title': 'Easy communication from abroad',
+     'text': 'Send an enquiry from any country and choose to be contacted by phone, WhatsApp or email.'},
+    {'icon': 'clipboard', 'title': 'Enquiry-based coordination',
+     'text': 'Every request starts with an enquiry, so the work is planned around your property and your requirements.'},
+    {'icon': 'phone', 'title': 'Requirements discussed first',
+     'text': 'Our team talks through what your home needs, including access to the property, before anything is arranged.'},
+    {'icon': 'check', 'title': 'You approve the scope and estimate',
+     'text': 'The proposed work and its estimated cost are shared with you, and nothing proceeds until you approve it.'},
+]
+
+# The first answer is replaced automatically with the confirmed locations once
+# any entry in SERVICE_AREAS is confirmed (see core/views.py).
+AREA_FAQS = [
+    {'question': 'Which locations does Karyasthar Property Care currently serve?',
+     'answer': "Karyasthar is based in Thiruvananthapuram, and our confirmed service locations are being finalised. "
+               "Tell us where your property is located in your enquiry, and our team will confirm whether we can help."},
+    {'question': 'Can I enquire if my property is outside the listed locations?',
+     'answer': 'Yes. Send an enquiry with the property location and our team will let you know whether assistance is '
+               'available there. We will not arrange any work until coverage and requirements are confirmed with you.'},
+    {'question': 'Do you provide property maintenance for NRIs?',
+     'answer': 'Yes. Many homeowners who contact us live outside Kerala or abroad. You can enquire, discuss your '
+               'requirements and approve the proposed work remotely, by phone, WhatsApp or email.'},
+    {'question': 'Can I request multiple maintenance services for the same property?',
+     'answer': 'Yes. You can select several services in a single enquiry, such as cleaning, plumbing and garden upkeep, '
+               'and our team will discuss them with you together.'},
+    {'question': 'How do I confirm whether my property is within your service area?',
+     'answer': "Enter your property's location in the enquiry form, or mention it when you contact us. Our team will "
+               "check the location and confirm whether we can help before discussing the work."},
+]
+
+
+# ---------------------------------------------------------------------------
+# Legal pages: Privacy Policy (/privacy-policy/) and Terms & Conditions (/terms-and-conditions/)
+#
+# DRAFT CONTENT, NOT LEGALLY APPROVED. The wording lives in templates/sections/legal/ and must be reviewed by
+# the client and an Indian legal professional before publication. See docs/legal-review-checklist.md.
+#
+# Every value below that is None is UNCONFIRMED. While it is None the pages use neutral wording that stays
+# true either way (e.g. "agreed with you before work begins"); placeholder text is never shown to visitors.
+# `python manage.py check --deploy` lists every value that is still None (core/checks.py).
+# ---------------------------------------------------------------------------
+LEGAL = {
+    # "Last updated" dates (datetime.date). Hidden until set: do not invent them.
+    'privacy_last_updated': None,
+    'terms_last_updated': None,
+    # Registered legal entity, e.g. 'Karyasthar Property Care Private Limited' or the proprietor's trading name.
+    # Until confirmed, the pages use the trading name "Karyasthar Property Care".
+    'legal_entity_name': None,
+    # Privacy / grievance contact. Until set, the pages fall back to CONTACT (once it is no longer a placeholder)
+    # and otherwise point visitors to the Contact page.
+    'privacy_contact_name': None,      # person or role who answers privacy questions, e.g. 'Grievance Officer'
+    'privacy_email': None,             # e.g. 'privacy@<domain>'; falls back to CONTACT['email']
+    'business_address': None,          # registered or business address; falls back to CONTACT['office_address']
+    # Where the website and enquiry records are hosted, e.g. 'India' or 'Singapore'. Shown only once confirmed.
+    'hosting_location': None,
+    # How long enquiry records are kept, as a sentence, e.g. 'We keep enquiries that do not lead to work for
+    # 12 months.' Until confirmed the policy describes the purposes that decide retention, with no fixed period.
+    'retention_policy': None,
+    # Commercial terms, each as one or two sentences. Until confirmed: "as agreed with you before work begins".
+    'payment_terms': None,             # methods, timing, advances, taxes
+    'cancellation_policy': None,       # notice, charges, rescheduling
+    # Who carries out the work: own staff, independent professionals, or both. Until confirmed the terms say
+    # "members of our team or skilled workers and service providers we coordinate".
+    'service_provider_model': None,
+    # e.g. 'the laws of India'. Courts/jurisdiction only once confirmed with legal counsel.
+    'governing_law': None,
+    'jurisdiction': None,              # e.g. 'the courts at Thiruvananthapuram, Kerala'
+}
+
+# Table of contents for each page: (anchor id, heading). The headings in the section templates must match
+# (core/tests.py checks this).
+PRIVACY_SECTIONS = [
+    ('introduction', 'Introduction'),
+    ('information-we-collect', 'Information We Collect'),
+    ('enquiry-forms', 'Information from Our Enquiry Form'),
+    ('how-we-use-information', 'How We Use Your Information'),
+    ('communication-channels', 'Phone, Email and WhatsApp'),
+    ('cookies', 'Cookies and Third-Party Content'),
+    ('sharing', 'Sharing Your Information'),
+    ('international-transfers', 'International Data Transfers'),
+    ('storage-and-retention', 'Storage and Retention'),
+    ('security', 'Information Security'),
+    ('your-rights', 'Your Privacy Rights'),
+    ('children', "Children's Privacy"),
+    ('third-party-websites', 'Third-Party Websites'),
+    ('policy-updates', 'Changes to This Policy'),
+    ('contact', 'Contact Us'),
+]
+
+TERMS_SECTIONS = [
+    ('acceptance', 'Introduction and Acceptance'),
+    ('about-us', 'About Karyasthar Property Care'),
+    ('website-use', 'Using Our Website'),
+    ('enquiries', 'Enquiries and Service Requests'),
+    ('service-areas', 'Service Availability and Coverage'),
+    ('proposals', 'Quotations and Service Proposals'),
+    ('scope-of-work', 'Approval and Scope of Work'),
+    ('pricing-and-payments', 'Pricing and Payments'),
+    ('scheduling-and-access', 'Scheduling and Property Access'),
+    ('customer-responsibilities', 'Your Responsibilities'),
+    ('cancellation', 'Cancellation and Rescheduling'),
+    ('service-providers', 'Who Carries Out the Work'),
+    ('liability', 'Property Damage and Liability'),
+    ('website-information', 'Information on This Website'),
+    ('intellectual-property', 'Intellectual Property'),
+    ('privacy', 'Privacy'),
+    ('changes', 'Changes to These Terms'),
+    ('governing-law', 'Governing Law and Disputes'),
+    ('contact', 'Contact Us'),
+]

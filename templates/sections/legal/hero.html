@@ -1,0 +1,27 @@
+{% comment %}
+  Compact legal-page hero (shared by the Privacy Policy and Terms & Conditions).
+  Expects: page_name, lead, other_url, other_name, sections, last_updated (hidden until confirmed in LEGAL).
+{% endcomment %}
+<section class="page-hero legal-hero" aria-labelledby="page-title">
+  <div class="legal-hero-glow" aria-hidden="true"></div>
+  <div class="container-xl page-hero-inner">
+    <nav class="breadcrumb page-anim" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><span aria-current="page">{{ page_name }}</span></li>
+      </ol>
+    </nav>
+
+    <div class="page-hero-content">
+      <p class="eyebrow eyebrow--light page-anim" style="--anim-delay: 0.12s">Legal</p>
+      <h1 class="page-hero-title page-anim" id="page-title" style="--anim-delay: 0.24s">{{ page_name }}</h1>
+      <p class="page-hero-lead page-anim" style="--anim-delay: 0.38s">{{ lead }}</p>
+    </div>
+
+    <ul class="page-hero-facts page-anim" style="--anim-delay: 0.52s">
+      {% if last_updated %}<li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> Last updated <time datetime="{{ last_updated|date:'Y-m-d' }}">{{ last_updated|date:'j F Y' }}</time></li>{% endif %}
+      <li><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg> {{ sections|length }} sections</li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg> <a class="legal-hero-link" href="{{ other_url }}">Read our {{ other_name }}</a></li>
+    </ul>
+  </div>
+</section>

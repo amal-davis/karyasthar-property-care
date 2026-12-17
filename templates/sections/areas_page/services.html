@@ -1,0 +1,30 @@
+<section class="section section--white areas-services" id="services-available" aria-labelledby="services-title">
+  <div class="container-xl">
+    <div class="section-head section-head--split">
+      <div>
+        <p class="eyebrow" data-reveal>Services Available</p>
+        <h2 class="section-title" id="services-title" data-reveal>Complete Property Care in Our Service Areas.</h2>
+      </div>
+      <div class="section-head-aside" data-reveal>
+        <p>Six categories of home maintenance, coordinated through one local team. Request one service or combine several in a single enquiry.</p>
+        <a class="link-arrow" href="{% url 'services' %}">View all services <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      </div>
+    </div>
+
+    <ul class="areas-svc-grid">
+      {% for s in services %}
+      <li data-reveal style="--reveal-delay: {% cycle '0s' '0.08s' '0.16s' %}">
+        <a class="areas-svc" href="{% url 'services' %}#{{ s.slug }}">
+          <span class="areas-svc-top">
+            <span class="areas-svc-icon" aria-hidden="true"><svg class="icon"><use href="#i-{{ s.icon }}"></use></svg></span>
+            <span class="areas-svc-num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+          </span>
+          <h3 class="areas-svc-title">{{ s.title }}</h3>
+          <span class="areas-svc-text">{{ s.summary }}</span>
+          <span class="areas-svc-more">Explore this service <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

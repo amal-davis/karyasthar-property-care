@@ -1,0 +1,16 @@
+{% load static %}
+<section class="cta-band cta-band--page" id="get-started" aria-labelledby="areas-cta-title">
+  <img class="cta-media" src="{% static 'images/service-areas/areas-cta-1200.webp' %}"
+       srcset="{% static 'images/service-areas/areas-cta-640.webp' %} 640w, {% static 'images/service-areas/areas-cta-1200.webp' %} 1200w, {% static 'images/service-areas/areas-cta-1920.webp' %} 1920w"
+       sizes="100vw" width="1920" height="1280" loading="lazy" decoding="async" alt="">
+  <div class="cta-shade" aria-hidden="true"></div>
+  <div class="container-xl cta-inner">
+    <p class="eyebrow eyebrow--light" data-reveal>Get Started</p>
+    <h2 class="cta-title" id="areas-cta-title" data-reveal>Your Home in Kerala. Our Responsibility.</h2>
+    <p class="cta-text" data-reveal>Tell us where your property is located and what kind of care it needs. Let's discuss how we can help.</p>
+    <div class="cta-actions" data-reveal>
+      <a class="btn btn-light btn-lg" href="{% url 'contact' %}#enquiry-form">Get Started <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+      <a class="btn btn-ghost-light btn-lg" href="{% url 'contact' %}">Contact Our Team</a>
+    </div>
+  </div>
+</section>
