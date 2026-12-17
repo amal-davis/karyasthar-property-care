@@ -116,6 +116,22 @@ After changing CSS or JS, bump `asset_version` in `core/context_processors.py` s
   Google Maps on Home/Our Services/Contact, no analytics). Tests fail if those facts change, so update the policy
   with them.
 
+## Client preview on GitHub Pages
+
+GitHub Pages only hosts static files, so a preview copy of the site is exported to plain HTML and published by
+`.github/workflows/pages.yml` on every push to `main` (or manually from the Actions tab).
+
+- Preview URL: `https://<account>.github.io/<repository>/`, here https://amal-davis.github.io/karyasthar-property-care/.
+  The account and repository names are read automatically, so the workflow keeps working if the repository moves.
+- One-time setup: repository **Settings > Pages > Build and deployment > Source: GitHub Actions**. Pages on a private
+  repository needs a paid GitHub plan; on a free plan the repository must be public.
+- Build locally: `python manage.py build_static_site --base-path /karyasthar-property-care/ --host amal-davis.github.io`
+  writes `_site/` (ignored by git). In Git Bash on Windows prefix it with `MSYS_NO_PATHCONV=1` so the base path is not
+  turned into a Windows path.
+- The preview is a showcase only (`STATIC_PREVIEW`): every page has `noindex`, `robots.txt` blocks crawlers, and the
+  Contact form validates but explains that the preview does not send enquiries. `?service=` and `?location=` links are
+  filled in by `static/js/contact.js` there, since there is no server. The Django site itself is unchanged.
+
 ## Enquiry form (phase 2)
 
 The form has full client-side validation but is **not connected to a backend**.

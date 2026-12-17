@@ -19,6 +19,18 @@
   var form = document.querySelector('[data-contact-form]');
   if (!form) return;
 
+  // Static preview (GitHub Pages): there is no server, so fill in ?service= and ?location= here instead.
+  var isPreview = form.hasAttribute('data-preview');
+  if (isPreview) {
+    var params = new URLSearchParams(window.location.search);
+    params.getAll('service').slice(0, 3).forEach(function (value) {
+      form.querySelectorAll('input[name="services"]').forEach(function (box) { if (box.value === value) box.checked = true; });
+    });
+    var place = (params.get('location') || '').trim().replace(/\s+/g, ' ').slice(0, 160);
+    var placeField = document.getElementById('f-location');
+    if (place && placeField && !placeField.value) placeField.value = place;
+  }
+
   var submitBtn = form.querySelector('[data-submit]');
   var submitLabel = form.querySelector('[data-submit-label]');
   var statusBox = form.querySelector('[data-form-status]');
@@ -142,6 +154,16 @@
       if (firstInvalid.id === 'f-phone-group' && byId('f-code').value) target = byId('f-phone');
       target.focus({ preventScroll: true });
       firstInvalid.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      return;
+    }
+
+    if (isPreview) {
+      e.preventDefault();
+      statusBox.className = 'form-status form-status--info';
+      statusBox.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>' +
+        '<p><strong>This is a preview of the website, so enquiries are not sent from here.</strong> ' +
+        'Your details look complete. On the live website this form sends your enquiry to our team.</p>';
+      statusBox.hidden = false;
       return;
     }
 

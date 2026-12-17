@@ -419,3 +419,41 @@ class LegalPageTests(TestCase):
         with mock.patch.dict(self.content.LEGAL, {k: 'x' for k in self.content.LEGAL}), \
                 mock.patch.dict(self.content.CONTACT, {'is_placeholder': False}):
             self.assertEqual(legal_pages_confirmed(), [])
+
+
+class StaticSiteBuildTests(TestCase):
+    """GitHub Pages preview export (manage.py build_static_site)."""
+
+    def test_live_site_is_not_marked_as_preview(self):
+        home = self.client.get(reverse('home')).content.decode()
+        self.assertNotIn('noindex', home)
+        self.assertNotIn('data-preview', self.client.get(reverse('contact')).content.decode())
+
+    def test_build_writes_every_page_under_the_base_path(self):
+        import shutil
+        from io import StringIO
+        from pathlib import Path
+
+        from django.conf import settings
+        from django.core.management import call_command
+
+        out = Path(settings.BASE_DIR) / '_site_test'
+        self.addCleanup(shutil.rmtree, out, ignore_errors=True)
+        call_command('build_static_site', out=str(out), base_path='/preview-repo/', host='example.github.io',
+                     stdout=StringIO())
+
+        for page in ['', 'about/', 'services/', 'how-it-works/', 'why-choose-us/', 'service-areas/', 'contact/',
+                     'privacy-policy/', 'terms-and-conditions/']:
+            self.assertTrue((out / page / 'index.html').exists(), page)
+        self.assertTrue((out / 'static' / 'css' / 'style.css').exists())
+        self.assertTrue((out / '.nojekyll').exists())
+
+        about = (out / 'about' / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('href="/preview-repo/contact/#enquiry-form"', about)
+        self.assertIn('src="/preview-repo/static/', about)
+        self.assertIn('<link rel="canonical" href="https://example.github.io/preview-repo/about/">', about)
+        self.assertIn('<meta name="robots" content="noindex, nofollow">', about)
+        self.assertNotRegex(about, r'(href|src|action)="/(?!preview-repo/)[a-z]')
+        self.assertIn('data-preview', (out / 'contact' / 'index.html').read_text(encoding='utf-8'))
+        # Rendering under a base path must not leak into later requests.
+        self.assertContains(self.client.get(reverse('about')), 'href="/contact/#enquiry-form"')

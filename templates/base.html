@@ -8,6 +8,7 @@
   <meta name="description" content="{% block meta_description %}Professional home maintenance and property care in Thiruvananthapuram, Kerala. Plumbing, electrical, cleaning, repairs and garden care for homeowners living near and far.{% endblock %}">
   <meta name="theme-color" content="#0b2f5e">
   <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  {% if static_preview %}<meta name="robots" content="noindex, nofollow">{% endif %}
 
   {# Open Graph / social sharing #}
   <meta property="og:type" content="website">

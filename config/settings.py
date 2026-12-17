@@ -124,6 +124,10 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# True only while `manage.py build_static_site` exports the GitHub Pages preview: pages get a noindex tag and
+# the Contact form explains that the preview cannot send enquiries. Never set it on the live site.
+STATIC_PREVIEW = False
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
