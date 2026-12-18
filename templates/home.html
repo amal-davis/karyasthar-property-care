@@ -6,6 +6,8 @@
   <link rel="preload" as="image" type="image/webp"
         imagesrcset="{% static 'images/hero/hero-villa-960.webp' %} 960w, {% static 'images/hero/hero-villa-1920.webp' %} 1920w"
         imagesizes="100vw" fetchpriority="high">
+  {# The enquiry form is shared with the Contact page, so it uses that page's form styles and script #}
+  <link rel="stylesheet" href="{% static 'css/pages/contact.css' %}?v={{ asset_version }}">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,13 +36,17 @@
   {% include 'sections/testimonials.html' %}
   {% include 'sections/faq.html' %}
   {% include 'sections/cta.html' %}
-  {% include 'sections/enquiry.html' %}
+  {% include 'sections/contact/form.html' %}
 
   {# Mobile-only sticky enquiry bar #}
   <div class="mobile-cta" data-mobile-cta aria-hidden="true">
-    <a class="btn btn-primary" href="#enquiry" tabindex="-1">Request a Service</a>
-    <a class="mobile-cta-contact" href="#contact" tabindex="-1" aria-label="Contact details">
+    <a class="btn btn-primary" href="#enquiry-form" tabindex="-1">Request a Service</a>
+    <a class="mobile-cta-contact" href="{% url 'contact' %}" tabindex="-1" aria-label="Contact details">
       <svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>
     </a>
   </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/contact.js' %}?v={{ asset_version }}" defer></script>
 {% endblock %}

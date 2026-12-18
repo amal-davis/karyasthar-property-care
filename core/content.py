@@ -90,8 +90,11 @@ HERO_SLIDES = [
 ]
 
 SERVICES = [
+    # `enquiry_value` must match a value in Enquiry.SERVICES (core/models.py): the home page
+    # "Request ..." links tick that box in the enquiry form.
     {
         'slug': 'plumbing',
+        'enquiry_value': 'plumbing',
         'title': 'Plumbing Services',
         'short': 'Plumbing',
         'icon': 'droplet',
@@ -102,6 +105,7 @@ SERVICES = [
     },
     {
         'slug': 'electrical',
+        'enquiry_value': 'electrical',
         'title': 'Electrical Services',
         'short': 'Electrical',
         'icon': 'zap',
@@ -112,6 +116,7 @@ SERVICES = [
     },
     {
         'slug': 'cleaning',
+        'enquiry_value': 'home-cleaning',
         'title': 'Home Cleaning',
         'short': 'Cleaning',
         'icon': 'sparkle',
@@ -122,6 +127,7 @@ SERVICES = [
     },
     {
         'slug': 'repairs',
+        'enquiry_value': 'general-repairs',
         'title': 'General Repairs',
         'short': 'Repairs',
         'icon': 'hammer',
@@ -132,6 +138,7 @@ SERVICES = [
     },
     {
         'slug': 'garden',
+        'enquiry_value': 'garden',
         'title': 'Garden Maintenance',
         'short': 'Garden',
         'icon': 'leaf',
@@ -142,6 +149,7 @@ SERVICES = [
     },
     {
         'slug': 'property-maintenance',
+        'enquiry_value': 'property-maintenance',
         'title': 'Property Maintenance',
         'short': 'Property care',
         'icon': 'home',
@@ -152,6 +160,7 @@ SERVICES = [
     },
     {
         'slug': 'bill-payments',
+        'enquiry_value': 'bill-payments',
         'title': 'Bill Payments',
         'short': 'Bill payments',
         'icon': 'receipt',
@@ -162,12 +171,31 @@ SERVICES = [
     },
 ]
 
+# Homepage "How We Work" (templates/sections/how_it_works.html). 'icon' is an id from
+# templates/partials/icons.html without the "i-" prefix; each step can have one or more paragraphs.
 STEPS = [
-    {'number': '01', 'title': 'Submit Your Enquiry', 'text': 'Tell us about your property and the services you require.'},
-    {'number': '02', 'title': 'Discuss Your Requirements', 'text': 'Our team contacts you and understands your maintenance needs.'},
-    {'number': '03', 'title': 'Get a Service Proposal', 'text': 'We discuss the work, scope and estimated cost.'},
-    {'number': '04', 'title': 'We Take Care of Your Home', 'text': 'Our team coordinates the approved maintenance work.'},
+    {'number': '01', 'icon': 'search', 'title': 'Registration & Property Inspection',
+     'paragraphs': ['Once a customer registers with us, our team of expert inspectors will thoroughly inspect their home '
+                    'and surrounding areas to identify existing issues and maintenance requirements.']},
+    {'number': '02', 'icon': 'video', 'title': 'Detailed Inspection Report',
+     'paragraphs': ['After the inspection, we provide the customer with a comprehensive report that includes video '
+                    'documentation, allowing them to understand the property\'s condition and identified issues.']},
+    {'number': '03', 'icon': 'receipt', 'title': 'Discussion, Estimation & Work Execution',
+     'paragraphs': ['We discuss the inspection findings with the customer and understand their specific requirements.',
+                    'Based on the discussion, we address the identified issues, prepare a detailed cost estimate and '
+                    'proceed with executing the approved work.']},
+    {'number': '04', 'icon': 'clipboard', 'title': 'Final Inspection & Report',
+     'paragraphs': ['After completing the work, our team conducts another inspection and provides the customer with a '
+                    'final report documenting the completed work.']},
 ]
+
+LONG_TERM_CARE = {
+    'title': 'Monthly Inspection & Long-Term Maintenance',
+    'paragraphs': ['If customers entrust us with the long-term maintenance of their property, we provide regular monthly '
+                   'inspections to monitor the condition of their home and surroundings.',
+                   'Our goal is to ensure that the property remains well-maintained and that potential issues are '
+                   'identified early.'],
+}
 
 REASONS = [
     {'icon': 'map-pin', 'title': 'Local Property Care Team', 'text': 'A team based in Thiruvananthapuram that knows the city, the climate and the homes here.'},

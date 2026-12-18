@@ -42,17 +42,17 @@ def home(request):
         'hero_slides': content.HERO_SLIDES,
         'services': content.SERVICES,
         'steps': content.STEPS,
+        'long_term_care': content.LONG_TERM_CARE,
         'reasons': content.REASONS,
         'service_areas': content.SERVICE_AREAS,
         'testimonials': content.TESTIMONIALS,
         'faqs': content.FAQS,
-        'property_types': content.PROPERTY_TYPES,
-        'frequencies': content.FREQUENCIES,
-        # Enquiry storage is not built yet (phase 2). A POST without JavaScript
-        # lands here and the page shows a notice instead of a false confirmation.
-        'enquiry_not_connected': request.method == 'POST',
     }
-    return render(request, 'home.html', context)
+    response, form_context = handle_enquiry(request, reverse('home'))
+    if response:
+        return response
+    # The form's own keys come first; the page's FAQs and service areas keep the home page's content.
+    return render(request, 'home.html', {**form_context, **context})
 
 
 def about(request):
@@ -175,7 +175,12 @@ def terms_conditions(request):
     return legal_page(request, 'terms_conditions.html', content.TERMS_SECTIONS, content.LEGAL['terms_last_updated'])
 
 
-def contact(request):
+def handle_enquiry(request, page_url):
+    """The enquiry form shared by the Home and Contact pages (template: sections/contact/form.html).
+
+    Returns (redirect, None) once an enquiry is saved, otherwise (None, context for the form).
+    page_url is the page the form posts to and returns to, so visitors stay on the page they used.
+    """
     save_failed = False
     if request.method == 'POST':
         form = EnquiryForm(request.POST)
@@ -204,7 +209,7 @@ def contact(request):
             if saved:
                 # Post/Redirect/Get: refreshing the page cannot send the enquiry twice
                 request.session['enquiry_sent'] = data['full_name'].split()[0]
-                return redirect(reverse('contact') + '#enquiry-form')
+                return redirect(page_url + '#enquiry-form'), None
             save_failed = True
     else:
         # "Request This Service" links (e.g. /contact/?service=plumbing) tick that service.
@@ -215,8 +220,8 @@ def contact(request):
         form = EnquiryForm(initial={'form_ts': new_form_timestamp(), 'services': preselected,
                                     'property_location': location})
 
-    whatsapp = content.CONTACT.get('whatsapp_number', '')
-    context = {
+    return None, {
+        'enquiry_url': page_url,
         'form': form,
         'selected_services': form['services'].value() or [],
         'preselected_labels': [dict(Enquiry.SERVICES)[v] for v in form.initial.get('services', [])] if not form.is_bound else [],
@@ -234,6 +239,16 @@ def contact(request):
         'village_groups': locations.village_groups(),
         'local_body_types': locations.LOCAL_BODY_TYPES,
         'local_body_groups': locations.local_body_groups(),
+    }
+
+
+def contact(request):
+    response, form_context = handle_enquiry(request, reverse('contact'))
+    if response:
+        return response
+    whatsapp = content.CONTACT.get('whatsapp_number', '')
+    context = {
+        **form_context,
         'whatsapp_chat_url': f'https://wa.me/{whatsapp}?text={quote(content.WHATSAPP_MESSAGE)}' if whatsapp else '',
         'whatsapp_message': content.WHATSAPP_MESSAGE,
         'service_areas': content.SERVICE_AREAS,

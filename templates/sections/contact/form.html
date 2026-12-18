@@ -28,10 +28,10 @@
             <span class="form-success-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
             <h3>Thank you, {{ sent_name }}. Your enquiry has been received.</h3>
             <p>Our team will review your requirements and contact you using your preferred contact method. If you would like to add anything, you are welcome to send another enquiry.</p>
-            <a class="btn btn-outline" href="{% url 'contact' %}#enquiry-form">Send another enquiry</a>
+            <a class="btn btn-outline" href="{{ enquiry_url }}#enquiry-form">Send another enquiry</a>
           </div>
           {% else %}
-          <form class="enquiry-form contact-form" method="post" action="{% url 'contact' %}#enquiry-form" novalidate data-contact-form{% if static_preview %} data-preview{% endif %}>
+          <form class="enquiry-form contact-form" method="post" action="{{ enquiry_url }}#enquiry-form" novalidate data-contact-form{% if static_preview %} data-preview{% endif %}>
             {% csrf_token %}
             <input type="hidden" name="form_ts" value="{{ form.form_ts.value|default_if_none:'' }}">
             <div class="hp-field" aria-hidden="true">
@@ -104,10 +104,45 @@
               </div>
             </fieldset>
 
-            {% comment %} 02. Property location. Taluk, Village and Local Body Name list every option in groups (they work without
-               JavaScript); contact.js shows only the group that matches the parent choice. Data: core/locations.py {% endcomment %}
+            {# 02. Property details #}
+            <fieldset class="form-group">
+              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">02</span> Property Details</legend>
+              <div class="row g-3 g-md-4">
+                <div class="col-md-6 field">
+                  <label for="f-type">Property Type <span class="req" aria-hidden="true">*</span></label>
+                  <div class="select-wrap">
+                    <select id="f-type" name="property_type" required aria-describedby="f-type-err"{% if form.property_type.errors %} aria-invalid="true"{% endif %}>
+                      <option value="">Select property type</option>
+                      {% for value, label in property_types %}<option value="{{ value }}"{% if form.property_type.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <p class="field-error" id="f-type-err" data-error-for="f-type">{{ form.property_type.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-body-type">Local Body Type <span class="req" aria-hidden="true">*</span></label>
+                  <div class="select-wrap">
+                    <select id="f-body-type" name="local_body_type" required aria-describedby="f-body-type-err"{% if form.local_body_type.errors %} aria-invalid="true"{% endif %}>
+                      <option value="">Select Local Body Type</option>
+                      {% for value, label in local_body_types %}<option value="{{ value }}"{% if form.local_body_type.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <p class="field-error" id="f-body-type-err" data-error-for="f-body-type">{{ form.local_body_type.errors.0 }}</p>
+                </div>
+                <div class="col-12 field">
+                  <label for="f-location">Address / Locality <span class="req" aria-hidden="true">*</span></label>
+                  <input id="f-location" name="property_location" type="text" autocomplete="off" required maxlength="160" placeholder="House name, street or landmark"
+                         value="{{ form.property_location.value|default_if_none:'' }}" aria-describedby="f-location-err"{% if form.property_location.errors %} aria-invalid="true"{% endif %}>
+                  <p class="field-error" id="f-location-err" data-error-for="f-location">{{ form.property_location.errors.0 }}</p>
+                </div>
+              </div>
+            </fieldset>
+
+            {% comment %} 03. Property location and address, in the order the client set: District, Taluk, Village,
+               Local Body Name, Ward Number, House Number, Residents' Association Number. Taluk, Village and Local Body Name
+               list every option in groups (they work without JavaScript); contact.js shows only the group that matches the
+               parent choice (Local Body Name follows District and the Local Body Type chosen in 02). Data: core/locations.py {% endcomment %}
             <fieldset class="form-group" data-location-form>
-              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">02</span> Property Location</legend>
+              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">03</span> Property Location and Address Details</legend>
               <div class="row g-3 g-md-4">
                 <div class="col-md-6 field">
                   <label for="f-district">District <span class="req" aria-hidden="true">*</span></label>
@@ -152,45 +187,6 @@
                   <p class="field-error" id="f-village-err" data-error-for="f-village">{{ form.village.errors.0 }}</p>
                 </div>
                 <div class="col-md-6 field">
-                  <label for="f-house">House Number <span class="req" aria-hidden="true">*</span></label>
-                  <input id="f-house" name="house_number" type="text" required maxlength="40" autocomplete="off" placeholder="e.g. TC 12/345"
-                         value="{{ form.house_number.value|default_if_none:'' }}" aria-describedby="f-house-err"{% if form.house_number.errors %} aria-invalid="true"{% endif %}>
-                  <p class="field-error" id="f-house-err" data-error-for="f-house">{{ form.house_number.errors.0 }}</p>
-                </div>
-                <div class="col-md-6 field">
-                  <label for="f-location">Address / Locality <span class="req" aria-hidden="true">*</span></label>
-                  <input id="f-location" name="property_location" type="text" autocomplete="off" required maxlength="160" placeholder="House name, street or landmark"
-                         value="{{ form.property_location.value|default_if_none:'' }}" aria-describedby="f-location-err"{% if form.property_location.errors %} aria-invalid="true"{% endif %}>
-                  <p class="field-error" id="f-location-err" data-error-for="f-location">{{ form.property_location.errors.0 }}</p>
-                </div>
-                <div class="col-md-6 field">
-                  <label for="f-type">Property Type <span class="req" aria-hidden="true">*</span></label>
-                  <div class="select-wrap">
-                    <select id="f-type" name="property_type" required aria-describedby="f-type-err"{% if form.property_type.errors %} aria-invalid="true"{% endif %}>
-                      <option value="">Select property type</option>
-                      {% for value, label in property_types %}<option value="{{ value }}"{% if form.property_type.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-                    </select>
-                  </div>
-                  <p class="field-error" id="f-type-err" data-error-for="f-type">{{ form.property_type.errors.0 }}</p>
-                </div>
-              </div>
-            </fieldset>
-
-            {# 03. Local body #}
-            <fieldset class="form-group">
-              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">03</span> Local Body Details</legend>
-              <div class="row g-3 g-md-4">
-                <div class="col-md-6 field">
-                  <label for="f-body-type">Local Body Type <span class="req" aria-hidden="true">*</span></label>
-                  <div class="select-wrap">
-                    <select id="f-body-type" name="local_body_type" required aria-describedby="f-body-type-err"{% if form.local_body_type.errors %} aria-invalid="true"{% endif %}>
-                      <option value="">Select Local Body Type</option>
-                      {% for value, label in local_body_types %}<option value="{{ value }}"{% if form.local_body_type.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
-                    </select>
-                  </div>
-                  <p class="field-error" id="f-body-type-err" data-error-for="f-body-type">{{ form.local_body_type.errors.0 }}</p>
-                </div>
-                <div class="col-md-6 field">
                   <label for="f-body-name">Local Body Name <span class="req" aria-hidden="true" data-req-mark>*</span></label>
                   <div class="select-wrap">
                     <select id="f-body-name" name="local_body_name" aria-describedby="f-body-name-hint f-body-name-err" data-dependent-select
@@ -211,6 +207,12 @@
                   <input id="f-ward" name="ward_number" type="text" inputmode="numeric" required maxlength="20" autocomplete="off" placeholder="e.g. 14"
                          value="{{ form.ward_number.value|default_if_none:'' }}" aria-describedby="f-ward-err"{% if form.ward_number.errors %} aria-invalid="true"{% endif %}>
                   <p class="field-error" id="f-ward-err" data-error-for="f-ward">{{ form.ward_number.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-house">House Number <span class="req" aria-hidden="true">*</span></label>
+                  <input id="f-house" name="house_number" type="text" required maxlength="40" autocomplete="off" placeholder="e.g. TC 12/345"
+                         value="{{ form.house_number.value|default_if_none:'' }}" aria-describedby="f-house-err"{% if form.house_number.errors %} aria-invalid="true"{% endif %}>
+                  <p class="field-error" id="f-house-err" data-error-for="f-house">{{ form.house_number.errors.0 }}</p>
                 </div>
                 <div class="col-md-6 field">
                   <label for="f-ra">Residents' Association Number <span class="optional">(optional)</span></label>

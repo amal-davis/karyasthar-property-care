@@ -246,3 +246,21 @@
 @media (min-width: 576px) and (max-width: 991.98px) {
   .services-grid > .service-card:last-child:nth-child(2n + 1) { grid-column: 1 / -1; justify-self: center; width: calc((100% - 1.5rem) / 2); }
 }
+
+/* Home "How We Work": two by two on small desktops, a vertical timeline (from the 991.98px rules above) below */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .process--home .process-steps { grid-template-columns: repeat(2, 1fr); gap: 3rem 2.5rem; }
+  .process--home .process-steps::before { display: none; }
+  .process--home .process-copy p:not(.process-label) { max-width: 420px; }
+}
+@media (max-width: 991.98px) {
+  .process--home .process-marker .icon { width: 1.4rem; height: 1.4rem; }
+  .process--home .process-copy { padding-top: 0.35rem; }
+  .process--home .process-copy p:not(.process-label) { max-width: 560px; }
+  .process-care { grid-template-columns: auto 1fr; margin-top: 3.5rem; }
+  .process-care-action { grid-column: 1 / -1; }
+}
+@media (max-width: 575.98px) {
+  .process-care { grid-template-columns: 1fr; gap: 1.25rem; }
+  .process-care-icon { width: 56px; height: 56px; }
+}

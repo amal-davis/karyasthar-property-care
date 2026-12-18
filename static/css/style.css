@@ -346,6 +346,35 @@ main:focus { outline: none; }
 .process-copy p { margin: 0; max-width: 260px; font-size: 0.98rem; }
 .process-cta { margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 
+/* Home "How We Work": icon markers with a step number, step labels and the long-term care banner */
+.process--home .process-marker { transition: background-color 0.35s var(--ease), border-color 0.35s var(--ease), transform 0.35s var(--ease); }
+.process--home .process-step:hover .process-marker { transform: translateY(-3px); }
+.process--home .process-marker .icon { width: 1.6rem; height: 1.6rem; color: #9fd2a6; transition: color 0.35s var(--ease); }
+.process--home .process-step:hover .process-marker .icon { color: var(--white); }
+.process-num {
+  position: absolute; top: -5px; right: -7px; display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 0.35rem;
+  border-radius: 999px; background: var(--green); box-shadow: 0 0 0 3px var(--navy-950);
+  font-size: 0.68rem; font-weight: 800; letter-spacing: 0.02em; color: var(--white);
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+.process--home .process-step:hover .process-num { background: var(--white); color: var(--green-700); }
+.process--home .process-label { margin: 0 0 0.45rem; font-family: var(--font-head); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #9fd2a6; }
+.process--home .process-copy p:not(.process-label) { max-width: 290px; }
+.process--home .process-copy p + p { margin-top: 0.75rem; }
+.process-care {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; gap: 1.5rem 2.25rem; align-items: center;
+  margin-top: 4.5rem; padding: clamp(1.5rem, 1rem + 2vw, 2.5rem); border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(23, 122, 46, 0.24), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(159, 210, 166, 0.28);
+  transition: border-color 0.35s var(--ease);
+}
+.process-care:hover { border-color: rgba(159, 210, 166, 0.5); }
+.process-care-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: var(--white); }
+.process-care-icon .icon { width: 1.75rem; height: 1.75rem; }
+.process-care-copy h3 { font-size: 1.35rem; margin-bottom: 0.65rem; }
+.process-care-copy p { margin: 0; max-width: 640px; }
+.process-care-copy p + p { margin-top: 0.5rem; }
+
 /* ---------- 11. Why choose us ---------- */
 .why-intro { position: sticky; top: calc(var(--header-h) + 2rem); }
 .why-intro > p { color: var(--muted); margin-bottom: 2rem; }

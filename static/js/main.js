@@ -626,7 +626,7 @@
   /* ---------- Preselect a service in the enquiry form ---------- */
   document.querySelectorAll('[data-preselect-service]').forEach(function (link) {
     link.addEventListener('click', function () {
-      var box = document.querySelector('[data-enquiry-form] input[name="services"][value="' + link.getAttribute('data-preselect-service') + '"]');
+      var box = document.querySelector('[data-contact-form] input[name="services"][value="' + link.getAttribute('data-preselect-service') + '"]');
       if (box) {
         box.checked = true;
         box.dispatchEvent(new Event('change', { bubbles: true }));
@@ -655,7 +655,7 @@
   /* ---------- Mobile sticky CTA ---------- */
   var mobileCta = document.querySelector('[data-mobile-cta]');
   var hero = document.querySelector('.hero-slider');
-  var enquiry = document.getElementById('contact');
+  var enquiry = document.getElementById('enquiry-form');
   var footer = document.querySelector('.site-footer');
   if (mobileCta && hero && 'IntersectionObserver' in window) {
     var state = { pastHero: false, nearForm: false, nearFooter: false };
@@ -678,100 +678,5 @@
     watch(hero, 'pastHero', true);
     watch(enquiry, 'nearForm', false);
     watch(footer, 'nearFooter', false);
-  }
-
-  /* ---------- Enquiry form: client-side validation ---------- */
-  var form = document.querySelector('[data-enquiry-form]');
-  if (form) {
-    var statusBox = form.querySelector('[data-form-status]');
-    var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-    var rules = {
-      'f-name': function (el) {
-        if (!el.value.trim()) return 'Please enter your full name.';
-        if (el.value.trim().length < 2) return 'Please enter your full name.';
-      },
-      'f-email': function (el) {
-        if (!el.value.trim()) return 'Please enter your email address.';
-        if (!emailPattern.test(el.value.trim())) return 'Please enter a valid email address, e.g. name@example.com.';
-      },
-      'f-phone': function (el) {
-        var v = el.value.trim();
-        if (!v) return 'Please enter a WhatsApp or phone number.';
-        var digits = v.replace(/\D/g, '');
-        if (!/^[+\d][\d\s()-]*$/.test(v) || digits.length < 8 || digits.length > 15) return 'Please enter a valid number, including the country code.';
-      },
-      'f-country': function (el) { if (!el.value.trim()) return 'Please tell us which country you live in.'; },
-      'f-location': function (el) { if (!el.value.trim()) return 'Please enter the area or address of the property.'; },
-      'f-type': function (el) { if (!el.value) return 'Please select the property type.'; },
-      'f-services': function (el) { if (!el.querySelector('input:checked')) return 'Please select at least one service.'; },
-      'f-frequency': function (el) { if (!el.querySelector('input:checked')) return 'Please choose how often you need the service.'; },
-      'f-consent': function (el) { if (!el.checked) return 'Please confirm that we may contact you about this enquiry.'; }
-    };
-
-    var showError = function (id, message) {
-      var el = document.getElementById(id);
-      var errorEl = form.querySelector('[data-error-for="' + id + '"]');
-      if (!el) return;
-      if (message) el.setAttribute('aria-invalid', 'true');
-      else el.removeAttribute('aria-invalid');
-      if (errorEl) errorEl.textContent = message || '';
-    };
-
-    var validateField = function (id) {
-      var el = document.getElementById(id);
-      var message = el ? rules[id](el) : '';
-      showError(id, message);
-      return !message;
-    };
-
-    // Re-validate a field once the user has interacted with it
-    Object.keys(rules).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      var evt = el.tagName === 'FIELDSET' || el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'blur';
-      el.addEventListener(evt, function () {
-        if (evt === 'blur' && !el.value && !el.hasAttribute('aria-invalid')) return;
-        validateField(id);
-      });
-      if (evt === 'blur') {
-        el.addEventListener('input', function () { if (el.hasAttribute('aria-invalid')) validateField(id); });
-      }
-    });
-
-    form.addEventListener('submit', function (e) {
-      var firstInvalid = null;
-      Object.keys(rules).forEach(function (id) {
-        if (!validateField(id) && !firstInvalid) firstInvalid = document.getElementById(id);
-      });
-
-      if (firstInvalid) {
-        e.preventDefault();
-        statusBox.className = 'form-status form-status--error';
-        statusBox.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><p>Please check the highlighted fields and try again.</p>';
-        statusBox.hidden = false;
-        var focusTarget = firstInvalid.tagName === 'FIELDSET' ? firstInvalid.querySelector('input') : firstInvalid;
-        focusTarget.focus({ preventScroll: true });
-        firstInvalid.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-        return;
-      }
-
-      // No backend yet: be honest and never claim the enquiry was sent.
-      if (form.getAttribute('data-backend') !== 'connected') {
-        e.preventDefault();
-        var name = document.getElementById('f-name').value.trim().split(/\s+/)[0];
-        statusBox.className = 'form-status form-status--info';
-        statusBox.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>' +
-          '<p><strong>Thank you, ' + escapeHtml(name) + '. Your details are complete, but online enquiries are not connected yet, so nothing has been sent.</strong> ' +
-          'Please contact us directly using the details on this page.</p>';
-        statusBox.hidden = false;
-      }
-    });
-  }
-
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
   }
 })();

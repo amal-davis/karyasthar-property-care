@@ -41,6 +41,47 @@ VALID = {
 }
 
 
+class HomeEnquiryFormTests(TestCase):
+    """The home page shows the same enquiry form as the Contact page and saves it the same way."""
+
+    def post(self, **overrides):
+        data = {**VALID, 'form_ts': opened_seconds_ago(30), **overrides}
+        return self.client.post(reverse('home'), data)
+
+    def test_home_renders_the_shared_form_posting_to_itself(self):
+        html = self.client.get(reverse('home')).content.decode()
+        contact = self.client.get(reverse('contact')).content.decode()
+        self.assertIn('action="/#enquiry-form"', html)
+        for marker in ['id="enquiry-form"', 'data-contact-form', 'id="f-district"', 'id="f-body-name"', 'id="f-ra"',
+                       '04</span> Local Contact Person', 'id="f-bills"', 'Submit Enquiry']:
+            self.assertEqual(html.count(marker), 1, marker)
+            self.assertIn(marker, contact)
+        self.assertIn('js/contact.js', html)
+        self.assertIn('css/pages/contact.css', html)
+        self.assertNotIn('not connected yet', html)
+
+    def test_home_enquiry_is_saved_and_returns_to_home(self):
+        response = self.post()
+        self.assertRedirects(response, reverse('home') + '#enquiry-form', fetch_redirect_response=False)
+        enquiry = Enquiry.objects.get()
+        self.assertEqual((enquiry.full_name, enquiry.local_body_name), ('Anil Kumar', 'Thiruvananthapuram'))
+        self.assertContains(self.client.get(reverse('home')), 'Your enquiry has been received.')
+
+    def test_home_shows_errors_on_the_home_page(self):
+        response = self.post(email='bad')
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'home.html')
+        self.assertContains(response, 'Please check the highlighted fields')
+        self.assertFalse(Enquiry.objects.exists())
+
+    def test_home_service_links_tick_a_real_form_option(self):
+        html = self.client.get(reverse('home')).content.decode()
+        from .content import SERVICES
+        for service in SERVICES:
+            self.assertIn(f'data-preselect-service="{service["enquiry_value"]}"', html)
+            self.assertIn(f'name="services" value="{service["enquiry_value"]}"', html)
+
+
 class ContactPageTests(TestCase):
     def post(self, **overrides):
         data = {**VALID, 'form_ts': opened_seconds_ago(30), **overrides}
@@ -227,6 +268,15 @@ class LocationFormTests(TestCase):
                             'Select Local Body Name']:
             self.assertIn(f'>{placeholder}</option>', html)
 
+    def test_location_and_address_fields_follow_the_client_order(self):
+        html = self.client.get(reverse('contact')).content.decode()
+        order = ['id="f-district"', 'id="f-taluk"', 'id="f-village"', 'id="f-body-name"', 'id="f-ward"',
+                 'id="f-house"', 'id="f-ra"', '04</span> Local Contact Person']
+        for marker in order + ['id="f-body-type"', 'id="f-location"', 'id="f-type"']:
+            self.assertEqual(html.count(marker), 1, marker)
+        positions = [html.index(marker) for marker in order]
+        self.assertEqual(positions, sorted(positions))
+
     def test_choices_are_kept_after_a_validation_error(self):
         response = self.post(taluk='Kattakada', village='Mannoorkara', email='bad')
         html = response.content.decode()
@@ -386,6 +436,27 @@ class HowItWorksPageTests(TestCase):
         self.assertNotContains(response, 'Work Updates')
         for claim in ('24/7', 'real-time', 'live tracking', 'guarantee'):
             self.assertNotContains(response, claim)
+
+
+class HomeHowWeWorkTests(TestCase):
+    def test_four_steps_in_order_then_long_term_care(self):
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('>How We Work.</h2>', html)
+        self.assertIn('We follow a systematic process to inspect, improve and maintain your property', html)
+        order = ['Registration &amp; Property Inspection', 'Detailed Inspection Report',
+                 'Discussion, Estimation &amp; Work Execution', 'Final Inspection &amp; Report',
+                 'Monthly Inspection &amp; Long-Term Maintenance', 'id="enquiry-form"']
+        positions = [html.index(text) for text in order]
+        self.assertEqual(positions, sorted(positions))
+        self.assertIn('includes video documentation', html)
+        self.assertIn('prepare a detailed cost estimate', html)
+        self.assertIn('potential issues are identified early', html)
+
+    def test_every_step_icon_exists_in_the_sprite(self):
+        from .content import STEPS
+        html = self.client.get(reverse('home')).content.decode()
+        for icon in [step['icon'] for step in STEPS] + ['calendar']:
+            self.assertIn(f'<symbol id="i-{icon}"', html)
 
 
 class HomeLinkTests(TestCase):
