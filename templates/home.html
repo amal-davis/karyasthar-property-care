@@ -2,10 +2,12 @@
 {% load static %}
 
 {% block extra_head %}
-  {# Preload the hero image so it paints first #}
+  {# Preload the first hero slide's photo so it paints first #}
+  {% with first=hero_slides.0 %}{% if first %}
   <link rel="preload" as="image" type="image/webp"
-        imagesrcset="{% static 'images/hero/hero-villa-960.webp' %} 960w, {% static 'images/hero/hero-villa-1920.webp' %} 1920w"
+        imagesrcset="{{ first.image_small.url }} 960w, {{ first.image_large.url }} 1920w"
         imagesizes="100vw" fetchpriority="high">
+  {% endif %}{% endwith %}
   {# The enquiry form is shared with the Contact page, so it uses that page's form styles and script #}
   <link rel="stylesheet" href="{% static 'css/pages/contact.css' %}?v={{ asset_version }}">
   <script type="application/ld+json">

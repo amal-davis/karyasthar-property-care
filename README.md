@@ -7,8 +7,32 @@ Phase 1: premium homepage (lead generation only, with no payments, accounts or s
 
 - `DJANGO_SECRET_KEY`: set this environment variable for any real deployment. Without it, a development-only
   key is used, which must never be used in production.
-- `db.sqlite3` (the local database, which holds enquiries) is not stored in Git. Run `python manage.py migrate`
-  after cloning to create it.
+- Settings can also go in a local `.env` file (not in Git; copy `.env.example`). Real environment variables win.
+- Database: MySQL / MariaDB when `DJANGO_DB_ENGINE=mysql` (with `DJANGO_DB_NAME`, `DJANGO_DB_USER`,
+  `DJANGO_DB_PASSWORD`, `DJANGO_DB_HOST`, `DJANGO_DB_PORT`); otherwise SQLite (`db.sqlite3`, not in Git). The tests
+  and the GitHub Pages build use SQLite. Run `python manage.py migrate` after cloning either way.
+
+## MySQL (XAMPP / phpMyAdmin)
+
+1. In phpMyAdmin, create the database (here `karyasthar`) with collation `utf8mb4_unicode_ci` or
+   `utf8mb4_general_ci`. Django 6 needs MariaDB 10.6+ or MySQL 8.0.11+ (XAMPP's MariaDB 10.11 is fine).
+2. `pip install -r requirements-mysql.txt` (adds the `mysqlclient` driver).
+3. Copy `.env.example` to `.env` and fill in the database name, user and password.
+4. `python manage.py migrate` creates the tables and the starting content (hero slides, services, testimonials, FAQs).
+5. To bring over data from an existing SQLite database instead of the starting content:
+   ```bash
+   # with DJANGO_DB_ENGINE unset (SQLite), export everything
+   set PYTHONUTF8=1
+   python manage.py dumpdata --natural-foreign --natural-primary -e contenttypes -e auth.Permission -o backups/sqlite-data.json
+   # then with the MySQL .env in place
+   python manage.py migrate
+   python manage.py flush --no-input      # empties the tables (SQL only: photo files are not touched)
+   python manage.py loaddata backups/sqlite-data.json
+   ```
+   `backups/` is not in Git: the export holds password hashes and enquiry details.
+- Photos are files in `media/`, not in the database: they work with either database and must be copied separately
+  when moving to another machine.
+- Tests on MySQL create and remove a temporary `test_<name>` database, so the user needs permission to create one.
 
 ## Run locally
 
@@ -27,8 +51,8 @@ Open http://127.0.0.1:8000/
 ```
 config/                  Django project settings and root URLs
 core/
-  content.py             ALL editable homepage content (services, steps, FAQs, areas,
-                         testimonials, contact details), ready to move into models in phase 2
+  content.py             Editable page content (steps, areas, reasons, contact details). Hero slides,
+                         services, testimonials and FAQs are models, managed in the admin
   context_processors.py  Shares contact, social and service data with every template
   views.py / urls.py     home and privacy_policy views
 templates/
@@ -60,19 +84,27 @@ All of these are in `core/content.py` unless noted:
 - **CONTACT**: phone, WhatsApp and email. Set `is_placeholder: False` and fill in the `*_href` values to turn them into live links.
 - **SOCIAL_LINKS**: add the profile URLs.
 - **SERVICE_AREAS**: proposed coverage only. Set `'confirmed': True` on each location the business confirms (see Service Areas page below).
-- **TESTIMONIALS**: these are sample placeholders. Replace them with real, consented reviews and set `is_sample: False`.
+- **Testimonials** (admin > Website content > Testimonials): six sample placeholders are added by migration `0005`. Add real, consented reviews (untick "sample / placeholder"), then hide or delete the samples.
 - **LEGAL** (Privacy Policy and Terms & Conditions): legal entity, contacts, dates, retention, payment, cancellation, governing law. See `docs/legal-review-checklist.md`; `python manage.py check --deploy` lists what is still unconfirmed.
 - **Photography**: replace the stock images with real company and project photos. Keep the file names, or update the paths in `content.py` and the section templates.
 - **SECRET_KEY / DEBUG / ALLOWED_HOSTS / MySQL**: in `config/settings.py`, before deployment.
 
 ## Hero carousel
 
-- Slides (text, buttons, images, focal point) are in `HERO_SLIDES` in `core/content.py`; markup in `templates/sections/hero.html`.
+- Slides are in the database (`core.models.HeroSlide`) and managed in the admin under **Website content > Hero slides**:
+  short name, small heading, two title lines (English or Malayalam), description, photo, photo description, photo focus,
+  text background (standard or darker), two buttons (pick a section or page, or a custom link), "show on website" and order.
+  Markup: `templates/sections/hero.html`. With one published slide the arrows and dots are hidden; with none the slider
+  is left out.
+- The original three slides and their photos are copied in by migration `core/migrations/0007_hero_slides_from_content.py`.
 - Behaviour is `initHeroSlider()` in `static/js/main.js`: crossfade, 6 s autoplay (`data-interval` on the slider), prev/next,
   indicators with a progress bar, a pause/play button, arrow keys, and mouse drag / touch swipe that scrubs the crossfade; pauses on mouse hover, keyboard focus,
   hidden tab or when scrolled away. With "reduce motion" turned on there is no autoplay and no zoom.
 - Slide 1's image is preloaded; slides 2 and 3 load after the page has finished loading.
-- New hero images: export `name-960.webp` and `name-1920.webp` into `static/images/hero/`.
+- New hero images: upload in the admin (JPG, PNG or WebP, landscape, at least 1200 px wide). 1920 px and 960 px WebP
+  copies are made automatically (`core/images.py`); replacing or deleting a slide removes its old files.
+- Uploaded photos are stored in `MEDIA_ROOT` (`media/`, not in git). Django serves them only while `DEBUG` is on; on the
+  live server, the web server must serve `media/` at `/media/`, and the folder must be kept and backed up across deploys.
 
 ## Social media icons
 
@@ -162,7 +194,7 @@ To connect it: create an `Enquiry` model and form, handle the POST in a view, th
 
 - Template `templates/how_it_works.html`, sections in `templates/sections/how_page/`, styles in `static/css/pages/how.css`.
 - Content in `core/content.py`: `HOW_STEPS` (the four-step timeline and its photos), `HOW_DETAILS`, `ENQUIRY_DETAILS`,
-  `ABROAD_POINTS`, `COORDINATION_POINTS`, `FLEX_OPTIONS`, `HOW_FAQS`.
+  `ABROAD_POINTS`, `COORDINATION_POINTS`, `FLEX_OPTIONS`. FAQs: see "FAQs (admin-managed)".
 - The timeline animation needs no extra JavaScript: it uses the existing `data-reveal` observer (horizontal line on
   desktop, vertical on tablet and phone; shown instantly with reduced motion).
 - `WORK_REPORTS_CONFIRMED` (shared with Why Choose Us) adds a "Work Updates" point to the coordination section.
@@ -173,27 +205,60 @@ To connect it: create an `Enquiry` model and form, handle the POST in a view, th
 ## Why Choose Us page (`/why-choose-us/`)
 
 - Template `templates/why_choose_us.html`, sections in `templates/sections/why_page/`, styles in `static/css/pages/why.css`.
-- Content in `core/content.py`: `WHY_REASONS`, `NRI_BLOCKS`, `PHILOSOPHY`, `TRANSPARENCY_POINTS`, `WHY_FAQS`.
+- Content in `core/content.py`: `WHY_REASONS`, `NRI_BLOCKS`, `PHILOSOPHY`, `TRANSPARENCY_POINTS`. FAQs: see "FAQs (admin-managed)".
 - `WORK_REPORTS_CONFIRMED = False`: set to `True` only if the business confirms it shares photos/videos after
   maintenance visits; this adds a "Work Updates" highlight to the transparency section.
-- The service-area FAQ lists the areas automatically once `SERVICE_AREAS_CONFIRMED` is `True`.
+- The FAQ marked "answer with the confirmed service areas" lists the confirmed areas automatically.
 - Photos: video call (Unsplash) 1588196749597-9ff075ee6b5b. Hero, difference, NRI home, commitment and CTA are Kerala
   photos: see "Image credits".
 
 ## Our Services page (`/services/`)
 
 - Template `templates/services.html`, sections in `templates/sections/services_page/`, styles in `static/css/pages/services.css`.
-- Content lives in `core/content.py`: `SERVICE_CATALOGUE` (six services, their descriptions, photos and example
-  activities), `MAINTENANCE_REASONS`, `SERVICE_STEPS` and `SERVICE_FAQS`.
-- **The example activities are proposed content, not confirmed services.** Delete or edit any line the business does
-  not provide; the page updates automatically.
+- The services themselves are in the database: see "Services (admin-managed)" below. `MAINTENANCE_REASONS`,
+  and `SERVICE_STEPS` are still in `core/content.py`; FAQs are in the admin.
+- **The example activities are proposed content, not confirmed services.** Edit or remove any line the business does
+  not provide (admin: Website content > Services > "Examples of what we can help with").
 - Every "Request This Service" button opens the Contact page form with that service already ticked
-  (e.g. `/contact/?service=plumbing#enquiry-form`). `enquiry_value` must match a value in `Enquiry.SERVICES`.
+  (e.g. `/contact/?service=plumbing#enquiry-form`), using the service's enquiry key.
 - Service areas: `SERVICE_AREAS_CONFIRMED = False` shows "Coverage areas are being finalised". Set it to `True` once the
   areas in `SERVICE_AREAS` are confirmed, and the page lists them as current coverage.
 - Photos (Unsplash): why-maintenance 1620626011761-996317b8d101, plumbing 1607472586893-edb57bdc0e39, electrical
   1544724569-5f546fd6f2b5, cleaning 1628177142898-93e36e4e3a50, repairs 1562259949-e8e7689d7828, garden
   1416879595882-3373a0480b5b, property 1560518883-ce09059eeffa. Hero, intro and CTA are Kerala photos: see "Image credits".
+
+## Services (admin-managed)
+
+- One list for the whole site: `core.models.Service`, managed in the admin under **Website content > Services**. It
+  feeds the home page "Our Services" cards, the footer, the About page list, the Services page cards and detail
+  sections, the Service Areas page, and the enquiry form's service checkboxes (home and Contact page).
+- Each service has: title (and an optional short title for the home card, footer and About page), short name for
+  "Request ..." links, web address part (`/services/#plumbing`), icon, home card text and "typically includes" list,
+  card photo, Services page card text, detail introduction, "examples of what we can help with", detail photo, photo
+  descriptions, enquiry form label and enquiry key, "show on website", "offer in enquiry form" and order. Lists are
+  typed one item per line.
+- Photos: upload JPG, PNG or WebP (landscape, at least 800 px wide). 1200 px and 640 px WebP copies are made
+  automatically (`core/images.py`, `WebCopiesMixin` in `core/models.py`); replacing or deleting removes old files.
+- "Show on website" needs every text and photo field. A service can be in the enquiry form only (Deep Cleaning,
+  Carpentry, Painting and Other are) with just its names. Untick both to retire a service.
+- The enquiry key is saved with each enquiry, so it is locked once the service exists, and a service chosen in any
+  enquiry cannot be deleted (retire it instead). Key `bill-payments` switches on the form's bill questions.
+- The original seven services, the four form-only options and their photos are copied in by migration
+  `core/migrations/0009_services_from_content.py`. Uploaded photos live in `media/services/` (see "Hero carousel"
+  for serving `media/` on the live server). The original files in `static/images/services/` and
+  `static/images/services-page/` are kept as the migration's source.
+
+## FAQs (admin-managed)
+
+- Every FAQ section (Home, Services, How It Works, Why Choose Us, Service Areas, Contact) comes from
+  `core.models.FAQ`, managed in the admin under **Website content > FAQs**: page, question, answer (plain text, Enter
+  for a new line), "show on website" and order. Filter the list by page to see one page's questions in order;
+  "Add FAQ" from a filtered list starts on that page.
+- The action "Copy the selected FAQs to another page" copies questions to another page, hidden until you check them.
+- "Answer with the confirmed service areas" (set on the coverage question of Why Choose Us and Service Areas) swaps in
+  a sentence naming the confirmed areas once there are any; until then the typed answer is shown.
+- A page with no published FAQs leaves its FAQ section, and its FAQPage structured data, out.
+- The original 38 questions are copied in by migration `core/migrations/0011_faqs_from_content.py`.
 
 ## Google Maps
 
@@ -208,8 +273,12 @@ To connect it: create an `Enquiry` model and form, handle the POST in a view, th
 
 ## Testimonials slider (homepage)
 
-- Cards come from `TESTIMONIALS` in `core/content.py` (currently six clearly labelled samples). Replace them with real,
-  consented reviews and set `is_sample` to `False`; the slider adapts to any number of cards.
+- Cards come from the database (`core.models.Testimonial`), managed in the admin under **Website content > Testimonials**:
+  client name, detail line, quote, optional 1-5 star rating, "show on website" and an order number (lower comes first).
+- Six clearly labelled sample testimonials are added by migration `core/migrations/0005_sample_testimonials.py`. Entries
+  marked "sample / placeholder" show a "Sample" tag, and a note appears above the slider while any are shown. Publish
+  only real reviews the client agreed to, untick "sample", then hide or delete the samples.
+- Only published testimonials appear; with none published the whole section is left out. The slider adapts to any number of cards.
 - Cards per view are set in CSS with `--per-view`: 3 on desktop (style.css), 2 on tablets and 1 on phones (responsive.css).
 - Behaviour (`initCardSlider` in `static/js/main.js`): Prev/Next buttons, mouse drag, native touch swipe with snapping,
   keyboard arrows when the cards have focus, and a progress bar with a "1–3 / 6" counter.

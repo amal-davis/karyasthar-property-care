@@ -1,3 +1,4 @@
+{% if faqs %}
 <section class="section faq" id="faq" aria-labelledby="faq-title">
   <div class="container-xl">
     <div class="row gx-lg-5 gy-5">
@@ -6,7 +7,7 @@
           <p class="eyebrow" data-reveal>FAQ</p>
           <h2 class="section-title" id="faq-title" data-reveal>Frequently Asked Questions.</h2>
           <p data-reveal>Can't find what you're looking for? Send us your question with an enquiry and our team will get back to you.</p>
-          <a class="link-arrow" href="#contact" data-reveal>Contact our team <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+          <a class="link-arrow" href="{% url 'contact' %}" data-reveal>Contact our team <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
         </div>
       </div>
       <div class="col-lg-7">
@@ -20,7 +21,7 @@
               </button>
             </h3>
             <div class="accordion-panel" id="faq-a{{ forloop.counter }}" role="region" aria-labelledby="faq-q{{ forloop.counter }}" hidden>
-              <p>{{ faq.answer }}</p>
+              <p>{{ faq.answer|linebreaksbr }}</p>
             </div>
           </div>
           {% endfor %}
@@ -29,3 +30,4 @@
     </div>
   </div>
 </section>
+{% endif %}

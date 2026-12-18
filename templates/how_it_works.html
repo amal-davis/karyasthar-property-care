@@ -26,12 +26,12 @@
           {"@type": "HowToStep", "position": {{ forloop.counter }}, "name": "{{ s.title|escapejs }}", "text": "{{ s.text|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}
         ]
       },
-      {
+      {% if faqs %}{
         "@type": "FAQPage",
         "mainEntity": [{% for faq in faqs %}
           {"@type": "Question", "name": "{{ faq.question|escapejs }}", "acceptedAnswer": {"@type": "Answer", "text": "{{ faq.answer|escapejs }}"}}{% if not forloop.last %},{% endif %}{% endfor %}
         ]
-      },
+      },{% endif %}
       {
         "@type": "BreadcrumbList",
         "itemListElement": [

@@ -5,7 +5,7 @@ from django import forms
 from django.core import signing
 
 from . import locations
-from .models import Enquiry
+from .models import Enquiry, Service
 
 # Codes for the phone field. Common countries for Kerala's overseas families first.
 COUNTRY_CODES = [
@@ -34,6 +34,10 @@ def check_phone(value):
 
 
 class EnquiryForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['services'].choices = Service.enquiry_choices()
+
     full_name = forms.CharField(max_length=120, error_messages={'required': 'Please enter your full name.'})
     email = forms.EmailField(max_length=160, error_messages={
         'required': 'Please enter your email address.',
@@ -60,7 +64,8 @@ class EnquiryForm(forms.Form):
     local_contact_name = forms.CharField(max_length=120, required=False)
     local_contact_phone = forms.CharField(max_length=24, required=False)
 
-    services = forms.MultipleChoiceField(choices=Enquiry.SERVICES, error_messages={'required': 'Please select at least one service.'})
+    # Choices: services with "offer in enquiry form" ticked in the admin (set in __init__, so changes apply at once)
+    services = forms.MultipleChoiceField(choices=[], error_messages={'required': 'Please select at least one service.'})
     bill_types = forms.MultipleChoiceField(choices=Enquiry.BILL_TYPES, required=False)
     other_bill_details = forms.CharField(max_length=120, required=False)
     frequency = forms.ChoiceField(choices=Enquiry.FREQUENCIES, error_messages={'required': 'Please choose how often you need the service.'})

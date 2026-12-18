@@ -31,7 +31,7 @@
             <a class="btn btn-outline" href="{{ enquiry_url }}#enquiry-form">Send another enquiry</a>
           </div>
           {% else %}
-          <form class="enquiry-form contact-form" method="post" action="{{ enquiry_url }}#enquiry-form" novalidate data-contact-form{% if static_preview %} data-preview{% endif %}>
+          <form class="enquiry-form contact-form" method="post" action="{{ enquiry_url }}#enquiry-form" novalidate data-contact-form data-csrf-cookie="{{ csrf_cookie_name }}"{% if static_preview %} data-preview{% endif %}>
             {% csrf_token %}
             <input type="hidden" name="form_ts" value="{{ form.form_ts.value|default_if_none:'' }}">
             <div class="hp-field" aria-hidden="true">

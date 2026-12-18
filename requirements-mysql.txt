@@ -1,0 +1,3 @@
+# MySQL / MariaDB driver (local XAMPP database or the live server). Not needed for SQLite or the GitHub Pages build.
+-r requirements.txt
+mysqlclient==2.3.2

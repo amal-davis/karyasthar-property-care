@@ -1,3 +1,7 @@
+{% comment %} Testimonials slider. Content: core.models.Testimonial, managed in the admin (Website content > Testimonials).
+   Only published testimonials are shown, in their "order"; the section is left out when none are published.
+   Slider behaviour: initCardSlider in static/js/main.js. {% endcomment %}
+{% if testimonials %}
 <section class="section section--white testimonials" id="testimonials" aria-labelledby="testimonials-title">
   <div class="container-xl">
     <div class="section-head section-head--split">
@@ -5,9 +9,11 @@
         <p class="eyebrow" data-reveal>Testimonials</p>
         <h2 class="section-title" id="testimonials-title" data-reveal>Trusted Care for Every Home.</h2>
       </div>
+      {% if testimonials_have_samples %}
       <div class="section-head-aside" data-reveal>
-        <p class="sample-banner"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg> The reviews below are sample placeholders. Verified client testimonials will appear here once available.</p>
+        <p class="sample-banner"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg> Reviews marked "Sample" are placeholders. Verified client testimonials will appear here once available.</p>
       </div>
+      {% endif %}
     </div>
 
     <div class="card-slider" data-card-slider data-reveal role="region" aria-roledescription="carousel" aria-label="Client testimonials">
@@ -17,10 +23,15 @@
           <figure>
             {% if item.is_sample %}<span class="sample-tag">Sample</span>{% endif %}
             <span class="testimonial-mark" aria-hidden="true">&ldquo;</span>
-            <blockquote><p>{{ item.quote }}</p></blockquote>
+            {% if item.rating %}
+            <p class="testimonial-rating" role="img" aria-label="Rated {{ item.rating }} out of 5">
+              {% for star in "12345" %}<svg class="icon{% if forloop.counter > item.rating %} is-empty{% endif %}" aria-hidden="true"><use href="#i-star"></use></svg>{% endfor %}
+            </p>
+            {% endif %}
+            <blockquote><p>{{ item.quote|linebreaksbr }}</p></blockquote>
             <figcaption>
-              <span class="testimonial-avatar" aria-hidden="true">{{ item.author|first }}</span>
-              <span><strong>{{ item.author }}</strong>{{ item.detail }}</span>
+              <span class="testimonial-avatar" aria-hidden="true">{{ item.initial }}</span>
+              <span><strong>{{ item.name }}</strong>{{ item.detail }}</span>
             </figcaption>
           </figure>
         </li>
@@ -42,3 +53,4 @@
     </div>
   </div>
 </section>
+{% endif %}

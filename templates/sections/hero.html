@@ -1,42 +1,44 @@
 {% load static %}
-{# Hero carousel. Slide content: core/content.py (HERO_SLIDES). Behaviour: static/js/main.js (initHeroSlider). #}
+{% comment %} Hero carousel. Slides: core.models.HeroSlide, managed in the admin (Website content > Hero slides); only
+   published slides are shown, in their order. Behaviour: static/js/main.js (initHeroSlider). {% endcomment %}
 <section class="hero" id="top">
+  {% if hero_slides %}
   <div class="hero-slider" data-hero-slider data-interval="6000" role="region" aria-roledescription="carousel" aria-label="Karyasthar Property Care highlights">
 
     <div class="hero-slides" data-hero-track aria-live="off">
       {% for slide in hero_slides %}
-      <div class="hero-slide hero-slide--{{ slide.key }}{% if forloop.first %} is-active{% endif %}" id="hero-slide-{{ forloop.counter }}"
+      <div class="hero-slide{% if slide.overlay == 'strong' %} hero-slide--strong-shade{% endif %}{% if forloop.first %} is-active{% endif %}" id="hero-slide-{{ forloop.counter }}"
            role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} of {{ hero_slides|length }}"
            data-hero-slide {% if not forloop.first %}aria-hidden="true" inert{% endif %}>
         {% if forloop.first %}
         <img class="hero-slide-media"
-             src="{% static slide.image|add:'-1920.webp' %}"
-             srcset="{% static slide.image|add:'-960.webp' %} 960w, {% static slide.image|add:'-1920.webp' %} 1920w"
+             src="{{ slide.image_large.url }}"
+             srcset="{{ slide.image_small.url }} 960w, {{ slide.image_large.url }} 1920w"
              sizes="100vw" width="1920" height="1280" fetchpriority="high" decoding="async"
-             style="object-position: {{ slide.position }}" alt="{{ slide.alt }}">
+             style="object-position: {{ slide.image_position }}" alt="{{ slide.image_alt }}">
         {% else %}
         {# Deferred: main.js swaps data-src/data-srcset in after the page has loaded #}
         <img class="hero-slide-media"
              src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
-             data-src="{% static slide.image|add:'-1920.webp' %}"
-             data-srcset="{% static slide.image|add:'-960.webp' %} 960w, {% static slide.image|add:'-1920.webp' %} 1920w"
+             data-src="{{ slide.image_large.url }}"
+             data-srcset="{{ slide.image_small.url }} 960w, {{ slide.image_large.url }} 1920w"
              sizes="100vw" width="1920" height="1280" decoding="async"
-             style="object-position: {{ slide.position }}" alt="{{ slide.alt }}">
+             style="object-position: {{ slide.image_position }}" alt="{{ slide.image_alt }}">
         {% endif %}
         <div class="hero-slide-shade" aria-hidden="true"></div>
 
         <div class="container-xl hero-slide-inner">
           <div class="hero-content">
-            <p class="eyebrow eyebrow--light hero-eyebrow hero-anim">{{ slide.label }}</p>
+            {% if slide.label %}<p class="eyebrow eyebrow--light hero-eyebrow hero-anim">{{ slide.label }}</p>{% endif %}
             {% if forloop.first %}
-            <h1 class="hero-title hero-anim"{% if slide.title_lang %} lang="{{ slide.title_lang }}"{% endif %}>{{ slide.title_lines.0 }}<br> {{ slide.title_lines.1 }}</h1>
+            <h1 class="hero-title hero-anim{% if slide.title_language == 'ml' %} hero-title--ml{% endif %}" lang="{{ slide.title_language }}">{{ slide.title_line_1 }}{% if slide.title_line_2 %}<br> {{ slide.title_line_2 }}{% endif %}</h1>
             {% else %}
-            <h2 class="hero-title hero-anim{% if slide.title_lang %} hero-title--{{ slide.title_lang }}{% endif %}"{% if slide.title_lang %} lang="{{ slide.title_lang }}"{% endif %}>{{ slide.title_lines.0 }}<br> {{ slide.title_lines.1 }}</h2>
+            <h2 class="hero-title hero-anim{% if slide.title_language == 'ml' %} hero-title--ml{% endif %}" lang="{{ slide.title_language }}">{{ slide.title_line_1 }}{% if slide.title_line_2 %}<br> {{ slide.title_line_2 }}{% endif %}</h2>
             {% endif %}
-            <p class="hero-lead hero-anim">{{ slide.text }}</p>
+            {% if slide.text %}<p class="hero-lead hero-anim">{{ slide.text }}</p>{% endif %}
             <div class="hero-actions hero-anim">
-              <a class="btn btn-light btn-lg" href="{{ slide.primary.href }}">{{ slide.primary.label }} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
-              <a class="btn btn-ghost-light btn-lg" href="{{ slide.secondary.href }}">{{ slide.secondary.label }}</a>
+              <a class="btn btn-light btn-lg" href="{{ slide.primary_href }}">{{ slide.primary_label }} <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+              {% if slide.secondary_label %}<a class="btn btn-ghost-light btn-lg" href="{{ slide.secondary_href }}">{{ slide.secondary_label }}</a>{% endif %}
             </div>
           </div>
         </div>
@@ -44,6 +46,7 @@
       {% endfor %}
     </div>
 
+    {% if hero_slides|length > 1 %}
     <div class="hero-controls">
       <div class="container-xl hero-controls-inner">
         <div class="hero-indicators" role="group" aria-label="Choose a slide">
@@ -71,7 +74,9 @@
         </div>
       </div>
     </div>
+    {% endif %}
   </div>
+  {% endif %}
 
   <div class="container-xl">
     <ul class="assurance-bar" aria-label="At a glance">

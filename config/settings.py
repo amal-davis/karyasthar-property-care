@@ -13,8 +13,27 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+from django.templatetags.static import static
+from django.urls import reverse_lazy
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def load_env_file(path):
+    """Read KEY=VALUE lines from a local .env file (not in git) into the environment.
+    Real environment variables win, so a server's own settings are never overridden."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding='utf-8').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_env_file(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -25,15 +44,44 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # The fallback below is for local development only.
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-local-development-only-change-me')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
 
-ALLOWED_HOSTS = []
+
+def env_list(name):
+    """A comma-separated environment variable as a list, e.g. DJANGO_ALLOWED_HOSTS=example.com,www.example.com"""
+    return [item.strip() for item in os.environ.get(name, '').split(',') if item.strip()]
+
+
+# SECURITY WARNING: don't run with debug turned on in production!
+# A real deployment sets DJANGO_SECRET_KEY, so DEBUG is off there unless DJANGO_DEBUG=True is set on purpose.
+# Local development (no DJANGO_SECRET_KEY) keeps DEBUG on, as before.
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False' if 'DJANGO_SECRET_KEY' in os.environ else 'True').lower() in ('1', 'true', 'yes')
+
+# The live domain(s), e.g. DJANGO_ALLOWED_HOSTS=karyasthar.com,www.karyasthar.com (empty is fine while DEBUG is on).
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
+
+# CSRF and cookies. CsrfViewMiddleware stays enabled; nothing here weakens it.
+# The csrftoken cookie stays readable by JavaScript (Django's default): static/js/contact.js copies it into the
+# enquiry form just before sending, so a page opened before a login in another tab still submits.
+CSRF_FAILURE_VIEW = 'core.views.csrf_failure'   # friendly "please try again" page; the request is still refused
+# Only needed if the site is reached through an origin other than its own host (e.g. a separate front end):
+# DJANGO_CSRF_TRUSTED_ORIGINS=https://karyasthar.com,https://www.karyasthar.com. No wildcards.
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+if not DEBUG:
+    # The live site must be served over HTTPS: these cookies are then never sent over plain HTTP.
+    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = True
+    # Behind a proxy or load balancer that ends HTTPS (Nginx, a PaaS), set DJANGO_BEHIND_HTTPS_PROXY=True so Django
+    # knows the visitor used HTTPS. Only set it when the proxy always sets/overwrites X-Forwarded-Proto.
+    if os.environ.get('DJANGO_BEHIND_HTTPS_PROXY', '').lower() in ('1', 'true', 'yes'):
+        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # Application definition
 
 INSTALLED_APPS = [
+    # django-unfold admin theme: must come before django.contrib.admin
+    'unfold',
+    'unfold.contrib.filters',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -77,13 +125,32 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-        # Phase 2: switch to MySQL (django.db.backends.mysql) with credentials from environment.
+# MySQL / MariaDB when DJANGO_DB_ENGINE=mysql (set in the environment or in .env, see .env.example);
+# otherwise SQLite (db.sqlite3), which the tests and the GitHub Pages build use.
+if os.environ.get('DJANGO_DB_ENGINE', '').lower() == 'mysql':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('DJANGO_DB_NAME', 'karyasthar'),
+            'USER': os.environ.get('DJANGO_DB_USER', 'root'),
+            'PASSWORD': os.environ.get('DJANGO_DB_PASSWORD', ''),
+            'HOST': os.environ.get('DJANGO_DB_HOST', '127.0.0.1'),
+            'PORT': os.environ.get('DJANGO_DB_PORT', '3306'),
+            'CONN_MAX_AGE': 60,
+            'OPTIONS': {
+                'charset': 'utf8mb4',   # full Unicode, e.g. the Malayalam hero titles
+                'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+            },
+            'TEST': {'CHARSET': 'utf8mb4', 'COLLATION': 'utf8mb4_unicode_ci'},
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -124,6 +191,12 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
+# Uploaded files (hero slide photos from the admin). Served by Django only while DEBUG is on (config/urls.py);
+# on the live server, the web server (e.g. Nginx) must serve MEDIA_ROOT at MEDIA_URL, and the folder must be kept
+# (and backed up) across deployments.
+MEDIA_URL = 'media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 # True only while `manage.py build_static_site` exports the GitHub Pages preview: pages get a noindex tag and
 # the Contact form explains that the preview cannot send enquiries. Never set it on the live site.
 STATIC_PREVIEW = False
@@ -135,5 +208,99 @@ STATIC_PREVIEW = False
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+    },
+}
+
+
+# Admin theme (django-unfold)
+# https://unfoldadmin.com/docs/configuration/settings/
+# Icons are Material Symbols names (https://fonts.google.com/icons); the font ships with unfold, so the
+# admin needs no external CDN.
+
+UNFOLD = {
+    'SITE_TITLE': 'Karyasthar Admin',
+    'SITE_HEADER': 'Karyasthar Property Care',
+    'SITE_SUBHEADER': 'Enquiry management',
+    'SITE_URL': '/',
+    'SITE_SYMBOL': 'home_work',
+    'SITE_FAVICONS': [
+        {'rel': 'icon', 'sizes': '32x32', 'type': 'image/png',
+         'href': lambda request: static('images/logo/favicon-32.png')},
+    ],
+    'SHOW_HISTORY': True,
+    'SHOW_VIEW_ON_SITE': True,
+    'ENVIRONMENT': 'core.admin.environment_callback',
+    # Brand green from static/css/style.css (--green #177a2e is 600, --green-700 #116426 is 700)
+    'COLORS': {
+        'primary': {
+            '50': '#eef7ef', '100': '#d6ecd9', '200': '#aedbb4', '300': '#7fc38a', '400': '#4fa75f',
+            '500': '#2a8c3d', '600': '#177a2e', '700': '#116426', '800': '#0f4f20', '900': '#0c3f1b',
+            '950': '#06240f',
+        },
+    },
+    'SIDEBAR': {
+        'show_search': True,
+        'show_all_applications': False,
+        'navigation': [
+            {
+                'title': 'Enquiries',
+                'items': [
+                    {
+                        'title': 'All enquiries',
+                        'icon': 'inbox',
+                        'link': reverse_lazy('admin:core_enquiry_changelist'),
+                        'badge': 'core.admin.new_enquiries_badge',
+                        'permission': lambda request: request.user.has_perm('core.view_enquiry'),
+                    },
+                ],
+            },
+            {
+                'title': 'Website content',
+                'items': [
+                    {
+                        'title': 'Services',
+                        'icon': 'home_repair_service',
+                        'link': reverse_lazy('admin:core_service_changelist'),
+                        'permission': lambda request: request.user.has_perm('core.view_service'),
+                    },
+                    {
+                        'title': 'FAQs',
+                        'icon': 'quiz',
+                        'link': reverse_lazy('admin:core_faq_changelist'),
+                        'permission': lambda request: request.user.has_perm('core.view_faq'),
+                    },
+                    {
+                        'title': 'Hero slides',
+                        'icon': 'view_carousel',
+                        'link': reverse_lazy('admin:core_heroslide_changelist'),
+                        'permission': lambda request: request.user.has_perm('core.view_heroslide'),
+                    },
+                    {
+                        'title': 'Testimonials',
+                        'icon': 'reviews',
+                        'link': reverse_lazy('admin:core_testimonial_changelist'),
+                        'permission': lambda request: request.user.has_perm('core.view_testimonial'),
+                    },
+                ],
+            },
+            {
+                'title': 'Users & access',
+                'collapsible': True,
+                'items': [
+                    {
+                        'title': 'Users',
+                        'icon': 'person',
+                        'link': reverse_lazy('admin:auth_user_changelist'),
+                        'permission': lambda request: request.user.has_perm('auth.view_user'),
+                    },
+                    {
+                        'title': 'Groups',
+                        'icon': 'group',
+                        'link': reverse_lazy('admin:auth_group_changelist'),
+                        'permission': lambda request: request.user.has_perm('auth.view_group'),
+                    },
+                ],
+            },
+        ],
     },
 }

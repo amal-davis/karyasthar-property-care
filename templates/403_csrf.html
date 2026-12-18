@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Please Try Again | Karyasthar Property Care{% endblock %}
+{% block meta_description %}Your enquiry was not sent. Please reload the page and submit it again.{% endblock %}
+{% block body_class %}page-error{% endblock %}
+
+{% block content %}
+  {% comment %} Shown by core.views.csrf_failure (settings.CSRF_FAILURE_VIEW) when Django's CSRF check refuses a form,
+     usually because the page was open before a login in another tab. Nothing was saved. {% endcomment %}
+  <section class="section section--white" aria-labelledby="error-title">
+    <div class="container-xl">
+      <div class="section-head">
+        <p class="eyebrow">Enquiry Not Sent</p>
+        <h1 class="section-title" id="error-title">Please Try Again.</h1>
+      </div>
+      <p class="lead-text">This page was open for a while, or you signed in somewhere else on this website in the meantime, so for your security we could not accept the form. Nothing was sent.</p>
+      <p>Please open the form again, check your details and submit it once more.</p>
+      <p><a class="btn btn-primary btn-lg" href="{{ form_url }}">Open the Enquiry Form <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a></p>
+    </div>
+  </section>
+{% endblock %}

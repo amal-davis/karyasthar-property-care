@@ -4,6 +4,7 @@ from unittest import mock
 from django.core import signing
 from django.test import Client, TestCase
 from django.urls import reverse
+from django.utils.html import escape
 
 from . import locations
 from .forms import _TS_SALT
@@ -76,10 +77,10 @@ class HomeEnquiryFormTests(TestCase):
 
     def test_home_service_links_tick_a_real_form_option(self):
         html = self.client.get(reverse('home')).content.decode()
-        from .content import SERVICES
-        for service in SERVICES:
-            self.assertIn(f'data-preselect-service="{service["enquiry_value"]}"', html)
-            self.assertIn(f'name="services" value="{service["enquiry_value"]}"', html)
+        from .models import Service
+        for key in Service.objects.on_website().values_list('enquiry_key', flat=True):
+            self.assertIn(f'data-preselect-service="{key}"', html)
+            self.assertIn(f'name="services" value="{key}"', html)
 
 
 class ContactPageTests(TestCase):
@@ -342,6 +343,45 @@ class EnquiryAdminTests(TestCase):
             self.assertContains(response, text)
         self.assertContains(self.client.get(reverse('admin:core_enquiry_changelist')), 'Pattom')
 
+    def test_admin_uses_the_unfold_theme(self):
+        from django.contrib import admin
+        from unfold.sites import UnfoldAdminSite
+        self.assertIsInstance(admin.site, UnfoldAdminSite)
+        Enquiry.objects.create(full_name='Waiting', email='w@example.com', phone_country_code='+91',
+                               phone_number='98765 43210', country='India', property_location='Kowdiar',
+                               property_type='villa', services=['plumbing'], frequency='one-time',
+                               contact_method='email', consent=True)
+        response = self.client.get(reverse('admin:core_enquiry_changelist'))
+        self.assertContains(response, 'unfold/')
+        self.assertContains(response, 'Karyasthar Property Care')
+        self.assertContains(response, 'All enquiries')
+        from .admin import environment_callback, new_enquiries_badge
+        self.assertEqual(new_enquiries_badge(None), 1)
+        with self.settings(DEBUG=True):
+            self.assertEqual(environment_callback(None), ['Development', 'warning'])
+        self.assertIsNone(environment_callback(None))   # the live site (DEBUG off) shows no label
+
+    def test_filters_and_user_pages_open(self):
+        from django.contrib.auth import get_user_model
+        user = get_user_model().objects.get(username='admin')
+        for url in [reverse('admin:core_enquiry_changelist') + '?status=new&created_at__gte=2026-01-01',
+                    reverse('admin:core_enquiry_add'),
+                    reverse('admin:auth_user_changelist'),
+                    reverse('admin:auth_user_add'),
+                    reverse('admin:auth_user_change', args=[user.pk]),
+                    reverse('admin:auth_user_password_change', args=[user.pk]),
+                    reverse('admin:auth_group_changelist'),
+                    reverse('admin:auth_group_add'),
+                    reverse('admin:index')]:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_login_page_is_themed(self):
+        self.client.logout()
+        response = self.client.get(reverse('admin:login'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'unfold/')
+
     def test_older_enquiry_without_location_details_still_opens(self):
         e = Enquiry.objects.create(full_name='Old Enquiry', email='old@example.com', phone_country_code='+91',
                                    phone_number='98765 43210', country='India', property_location='Kowdiar',
@@ -369,15 +409,17 @@ class ServicesPageTests(TestCase):
         self.assertContains(response, 'Complete Home Care, Under One Roof.')
         self.assertContains(response, 'aria-current="page" href="/services/"')
         self.assertContains(response, 'class="site-footer')
-        for service in content.SERVICE_CATALOGUE:
-            self.assertContains(response, f'id="{service["slug"]}"')
-            self.assertContains(response, f'/contact/?service={service["enquiry_value"]}#enquiry-form', count=2)
+        from .models import Service
+        for service in Service.objects.on_website():
+            self.assertContains(response, f'id="{service.slug}"')
+            self.assertContains(response, f'/contact/?service={service.enquiry_key}#enquiry-form', count=2)
 
     def test_every_request_link_matches_an_enquiry_service(self):
         from . import content
-        valid = dict(Enquiry.SERVICES)
-        for service in content.SERVICE_CATALOGUE:
-            self.assertIn(service['enquiry_value'], valid, service['slug'])
+        from .models import Service
+        valid = dict(Service.enquiry_choices())
+        for service in Service.objects.on_website():
+            self.assertIn(service.enquiry_key, valid, service.slug)
 
     def test_unconfirmed_areas_are_not_listed_as_coverage(self):
         response = self.client.get(reverse('services'))
@@ -501,9 +543,10 @@ class ServiceAreasPageTests(TestCase):
 
     def test_links_to_every_service_on_the_services_page(self):
         from . import content
+        from .models import Service
         response = self.client.get(reverse('service_areas'))
-        for service in content.SERVICE_CATALOGUE:
-            self.assertContains(response, f'href="/services/#{service["slug"]}"')
+        for slug in Service.objects.on_website().values_list('slug', flat=True):
+            self.assertContains(response, f'href="/services/#{slug}"')
 
     def test_unconfirmed_locations_are_hidden(self):
         from . import content
@@ -727,5 +770,499 @@ class StaticSiteBuildTests(TestCase):
         self.assertIn('<meta name="robots" content="noindex, nofollow">', about)
         self.assertNotRegex(about, r'(href|src|action)="/(?!preview-repo/)[a-z]')
         self.assertIn('data-preview', (out / 'contact' / 'index.html').read_text(encoding='utf-8'))
+        # Hero slide photos (uploaded media) are exported and linked under the base path.
+        home = (out / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('src="/preview-repo/media/hero/hero-villa-1920.webp"', home)
+        self.assertTrue((out / 'media' / 'hero' / 'hero-villa-1920.webp').exists())
+        self.assertIn('src="/preview-repo/media/services/plumbing-640.webp"', home)
+        self.assertTrue((out / 'media' / 'services' / 'detail-plumbing-1200.webp').exists())
         # Rendering under a base path must not leak into later requests.
         self.assertContains(self.client.get(reverse('about')), 'href="/contact/#enquiry-form"')
+
+
+class CsrfTests(TestCase):
+    """The enquiry form keeps Django's CSRF protection and survives a login in another tab."""
+
+    TOKEN = r'name="csrfmiddlewaretoken" value="([^"]+)'
+
+    def setUp(self):
+        import re
+        self.re = re
+        self.client = Client(enforce_csrf_checks=True)
+
+    def open_form(self, url):
+        html = self.client.get(url).content.decode()
+        return self.re.search(self.TOKEN, html).group(1)
+
+    def login_in_another_tab(self):
+        from django.contrib.auth import get_user_model
+        get_user_model().objects.create_superuser('staff', 'staff@example.com', 'pw-Staff-123')
+        token = self.open_form(reverse('admin:login'))
+        self.client.post(reverse('admin:login'), {'username': 'staff', 'password': 'pw-Staff-123',
+                                                  'csrfmiddlewaretoken': token})
+
+    def post(self, url, token):
+        return self.client.post(url, {**VALID, 'form_ts': opened_seconds_ago(30), 'csrfmiddlewaretoken': token})
+
+    def test_pages_with_the_form_set_a_readable_csrf_cookie(self):
+        for url in (reverse('home'), reverse('contact')):
+            with self.subTest(url=url):
+                self.client.cookies.clear()
+                response = self.client.get(url)
+                self.assertIn('csrftoken', response.cookies)
+                self.assertFalse(response.cookies['csrftoken']['httponly'])   # contact.js reads it
+                self.assertContains(response, 'data-csrf-cookie="csrftoken"')
+                self.assertContains(response, 'name="csrfmiddlewaretoken"')
+
+    def test_valid_enquiry_with_the_page_token_is_saved(self):
+        for url in (reverse('home'), reverse('contact')):
+            with self.subTest(url=url):
+                Enquiry.objects.all().delete()
+                self.client = Client(enforce_csrf_checks=True)   # a fresh visitor for each page
+                response = self.post(url, self.open_form(url))
+                self.assertRedirects(response, url + '#enquiry-form', fetch_redirect_response=False)
+                self.assertEqual(Enquiry.objects.count(), 1)
+
+    def test_invalid_enquiry_still_shows_validation_errors(self):
+        url = reverse('contact')
+        token = self.open_form(url)
+        response = self.client.post(url, {**VALID, 'email': 'bad', 'form_ts': opened_seconds_ago(30),
+                                          'csrfmiddlewaretoken': token})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Please check the highlighted fields')
+        self.assertFalse(Enquiry.objects.exists())
+
+    def test_login_in_another_tab_makes_the_printed_token_stale(self):
+        """The reported bug: without the fix in contact.js, this is the 403 'CSRF token from POST incorrect'."""
+        url = reverse('home')
+        stale = self.open_form(url)
+        self.login_in_another_tab()
+        with self.assertLogs('django.security.csrf', 'WARNING') as logs:
+            response = self.post(url, stale)
+        self.assertEqual(response.status_code, 403)
+        self.assertIn('CSRF token from POST incorrect', logs.output[0])
+        # Friendly page instead of Django's bare 403, with the way back to the form. Nothing saved.
+        self.assertContains(response, 'Please Try Again.', status_code=403)
+        self.assertContains(response, 'href="/#enquiry-form"', status_code=403)
+        self.assertNotContains(response, 'CSRF verification failed', status_code=403)
+        self.assertFalse(Enquiry.objects.exists())
+
+    def test_token_copied_from_the_current_cookie_is_accepted(self):
+        """What contact.js does before sending: use the browser's current csrftoken cookie."""
+        url = reverse('contact')
+        self.open_form(url)
+        self.login_in_another_tab()
+        response = self.post(url, self.client.cookies['csrftoken'].value)
+        self.assertRedirects(response, url + '#enquiry-form', fetch_redirect_response=False)
+        self.assertEqual(Enquiry.objects.count(), 1)
+
+    def test_csrf_protection_is_not_weakened(self):
+        from django.conf import settings
+        from . import views
+        self.assertIn('django.middleware.csrf.CsrfViewMiddleware', settings.MIDDLEWARE)
+        for view in (views.home, views.contact):
+            self.assertFalse(getattr(view, 'csrf_exempt', False))
+        self.assertNotIn('*', ''.join(settings.CSRF_TRUSTED_ORIGINS))
+        url = reverse('contact')
+        self.open_form(url)
+        for token in ('', 'x' * 64):   # missing or forged token is still refused
+            with self.subTest(token=token), self.assertLogs('django.security.csrf', 'WARNING'):
+                self.assertEqual(self.post(url, token).status_code, 403)
+        self.assertFalse(Enquiry.objects.exists())
+
+    def test_real_deployment_turns_debug_off_and_secures_cookies(self):
+        import json
+        import os
+        import subprocess
+        import sys
+        code = ('import json, django; from django.conf import settings as s; django.setup(); '
+                'print(json.dumps([s.DEBUG, s.CSRF_COOKIE_SECURE, s.SESSION_COOKIE_SECURE, s.ALLOWED_HOSTS]))')
+        env = {**os.environ, 'DJANGO_SETTINGS_MODULE': 'config.settings', 'DJANGO_SECRET_KEY': 'test-only-key',
+               'DJANGO_ALLOWED_HOSTS': 'example.com, www.example.com'}
+        env.pop('DJANGO_DEBUG', None)
+        out = subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(out.stdout), [False, True, True, ['example.com', 'www.example.com']])
+
+
+class TestimonialTests(TestCase):
+    """Home page testimonials come from the database and are managed in the admin."""
+
+    def add(self, **fields):
+        from .models import Testimonial
+        data = {'name': 'Priya V.', 'detail': 'NRI homeowner, Muscat', 'quote': 'Real review text.', 'rating': 4,
+                'is_sample': False, 'is_published': True, 'order': 1}
+        return Testimonial.objects.create(**{**data, **fields})
+
+    def test_sample_testimonials_are_added_by_the_migration(self):
+        from .models import Testimonial
+        samples = Testimonial.objects.filter(is_sample=True, is_published=True)
+        self.assertEqual(samples.count(), 6)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertEqual(html.count('<span class="sample-tag">Sample</span>'), 6)
+        self.assertIn('Reviews marked "Sample" are placeholders', html)
+        self.assertIn('Rahul M.', html)
+        self.assertIn('aria-label="Rated 5 out of 5"', html)
+
+    def test_admin_added_testimonial_shows_in_order_and_hidden_ones_do_not(self):
+        from .models import Testimonial
+        Testimonial.objects.all().delete()
+        self.add(name='Second', order=20)
+        self.add(name='First', order=10, rating=None)
+        self.add(name='Hidden', is_published=False)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertLess(html.index('<strong>First</strong>'), html.index('<strong>Second</strong>'))
+        self.assertNotIn('Hidden', html)
+        self.assertNotIn('sample-tag', html)
+        self.assertNotIn('Reviews marked "Sample"', html)   # no sample note when only real reviews are shown
+        self.assertEqual(html.count('class="testimonial-rating"'), 1)   # no stars without a rating
+        self.assertIn('aria-label="2 of 2"', html)
+
+    def test_section_is_left_out_when_nothing_is_published(self):
+        from .models import Testimonial
+        Testimonial.objects.update(is_published=False)
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="testimonials"')
+
+    def test_quote_is_escaped(self):
+        self.add(name='<b>X</b>', quote='<script>alert(1)</script>')
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertNotIn('<script>alert(1)</script>', html)
+        self.assertIn('&lt;script&gt;', html)
+
+    def test_admin_can_manage_testimonials(self):
+        from django.contrib.auth import get_user_model
+        from .models import Testimonial
+        self.client.force_login(get_user_model().objects.create_superuser('admin', 'a@example.com', 'pw'))
+        changelist = self.client.get(reverse('admin:core_testimonial_changelist'))
+        self.assertContains(changelist, 'Rahul M.')
+        self.assertContains(changelist, 'Testimonials')
+        self.assertEqual(self.client.get(reverse('admin:core_testimonial_add')).status_code, 200)
+        response = self.client.post(reverse('admin:core_testimonial_add'), {
+            'name': 'Admin Added', 'detail': 'Homeowner, Kowdiar', 'quote': 'Added from the admin.', 'rating': '5',
+            'is_published': 'on', 'order': '1'})
+        self.assertEqual(response.status_code, 302)
+        added = Testimonial.objects.get(name='Admin Added')
+        self.assertFalse(added.is_sample)
+        self.assertContains(self.client.get(reverse('home')), 'Added from the admin.')
+
+
+class HeroSlideTests(TestCase):
+    """The home page hero slider comes from the database and is managed in the admin."""
+
+    @staticmethod
+    def photo(width=2400, height=1600, fmt='JPEG', name='photo.jpg'):
+        from io import BytesIO
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+        buffer = BytesIO()
+        Image.new('RGB', (width, height), (40, 120, 60)).save(buffer, fmt)
+        return SimpleUploadedFile(name, buffer.getvalue(), content_type='image/jpeg')
+
+    def setUp(self):
+        import tempfile
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(__import__('shutil').rmtree, self.media, ignore_errors=True)
+
+    def test_the_original_three_slides_are_migrated(self):
+        from .models import HeroSlide
+        self.assertEqual(HeroSlide.objects.count(), 3)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertEqual(html.count('id="hero-slide-'), 3)
+        self.assertIn('src="/media/hero/hero-villa-1920.webp"', html)
+        self.assertIn('imagesrcset="/media/hero/hero-villa-960.webp 960w', html)      # preload of slide 1
+        self.assertIn('data-src="/media/hero/hero-interior-1920.webp"', html)         # later slides deferred
+        self.assertIn('<h1 class="hero-title hero-anim" lang="en">Are you abroad?<br> Your home is safe with us.</h1>', html)
+        self.assertIn('hero-title--ml" lang="ml">', html)
+        self.assertIn('hero-slide--strong-shade', html)
+        self.assertIn('href="#enquiry-form">Request a Service', html)
+        self.assertIn('href="/contact/">Contact Us</a>', html)        # was a broken #contact link
+        self.assertNotIn('href="#contact"', html)
+        self.assertEqual(html.count('data-hero-dot='), 3)
+
+    def test_order_publishing_and_single_or_no_slide(self):
+        from .models import HeroSlide
+        HeroSlide.objects.filter(indicator='NRI homeowners').update(order=1)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertLess(html.index('/media/hero/hero-roof-care-1920'), html.index('/media/hero/hero-villa-1920'))
+        HeroSlide.objects.exclude(indicator='Home care').update(is_published=False)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertEqual(html.count('id="hero-slide-'), 1)
+        self.assertNotIn('hero-controls', html)                    # no arrows or dots for a single slide
+        HeroSlide.objects.update(is_published=False)
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'data-hero-slider')
+        self.assertContains(response, 'assurance-bar')
+
+    def test_links_resolve_and_custom_link_wins(self):
+        from .models import HeroSlide
+        slide = HeroSlide(primary_link='services', secondary_link='#about', secondary_url='https://example.com/x')
+        self.assertEqual(slide.primary_href, '/services/')
+        self.assertEqual(slide.secondary_href, 'https://example.com/x')
+
+    def test_upload_in_admin_makes_web_copies_and_shows_on_home(self):
+        from django.contrib.auth import get_user_model
+        from PIL import Image
+        from .models import HeroSlide
+        self.client.force_login(get_user_model().objects.create_superuser('admin', 'a@example.com', 'pw'))
+        with self.settings(MEDIA_ROOT=self.media):
+            self.assertEqual(self.client.get(reverse('admin:core_heroslide_add')).status_code, 200)
+            response = self.client.post(reverse('admin:core_heroslide_add'), {
+                'indicator': 'Gardens', 'label': 'Garden care', 'title_line_1': 'Green and tidy',
+                'title_line_2': '', 'title_language': 'en', 'text': 'Lawns and plants looked after.',
+                'image': self.photo(), 'image_alt': 'A tidy garden', 'image_position': '50% 50%',
+                'overlay': 'standard', 'primary_label': 'Ask about garden care', 'primary_link': '#enquiry-form',
+                'primary_url': '', 'secondary_label': '', 'secondary_link': '#services', 'secondary_url': '',
+                'is_published': 'on', 'order': '5'})
+            self.assertEqual(response.status_code, 302, response.content[:2000])
+            slide = HeroSlide.objects.get(indicator='Gardens')
+            for field, width in (('image_large', 1920), ('image_small', 960)):
+                with Image.open(getattr(slide, field).path) as image:
+                    self.assertEqual((image.format, image.width), ('WEBP', width))
+            html = self.client.get(reverse('home')).content.decode()
+            self.assertLess(html.index('Green and tidy'), html.index('Are you abroad?'))   # order 5 comes first
+            self.assertIn(f'src="{slide.image_large.url}"', html)
+            self.assertNotIn('hero-btn-secondary', html)
+            changelist = self.client.get(reverse('admin:core_heroslide_changelist'))
+            self.assertContains(changelist, slide.image_small.url)
+
+    def test_replacing_and_deleting_a_photo_removes_old_files(self):
+        import os
+        from django.core.files.base import ContentFile
+        from .models import HeroSlide
+        with self.settings(MEDIA_ROOT=self.media):
+            slide = HeroSlide(indicator='T', title_line_1='T', image_alt='x', primary_label='Go')
+            slide.image.save('first.jpg', ContentFile(self.photo().read()), save=False)
+            slide.save()
+            old = [slide.image.path, slide.image_large.path, slide.image_small.path]
+            self.assertTrue(all(os.path.exists(p) for p in old))
+            slide.image.save('second.png', ContentFile(self.photo(2000, 1200, 'PNG').read()), save=False)
+            slide.save()
+            self.assertFalse(any(os.path.exists(p) for p in old))
+            new = [slide.image.path, slide.image_large.path, slide.image_small.path]
+            self.assertTrue(all(os.path.exists(p) for p in new))
+            HeroSlide.objects.filter(pk=slide.pk).delete()        # bulk delete, as from the admin list
+            self.assertFalse(any(os.path.exists(p) for p in new))
+
+    def test_photo_must_be_wide_and_landscape(self):
+        from django.core.exceptions import ValidationError
+        from .images import validate_hero_photo
+        validate_hero_photo(self.photo(1920, 1080))
+        for size, message in (((800, 500), 'at least 1200 px wide'), ((1400, 2000), 'landscape')):
+            with self.subTest(size=size), self.assertRaisesMessage(ValidationError, message):
+                validate_hero_photo(self.photo(*size))
+
+
+class ServiceTests(TestCase):
+    """Services come from the database and are managed in the admin (Website content > Services)."""
+
+    def setUp(self):
+        import shutil, tempfile
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
+
+    def test_the_original_services_are_migrated(self):
+        from .models import Service
+        self.assertEqual(Service.objects.on_website().count(), 7)
+        self.assertEqual(list(Service.objects.in_enquiry_form().values_list('enquiry_key', flat=True)), [
+            'plumbing', 'electrical', 'home-cleaning', 'deep-cleaning', 'general-repairs', 'carpentry', 'painting',
+            'garden', 'property-maintenance', 'bill-payments', 'other'])        # same options, same order as before
+        plumbing = Service.objects.get(slug='plumbing')
+        self.assertEqual(plumbing.activities_list[0], 'Tap and faucet repairs')
+        self.assertEqual(len(plumbing.includes_list), 4)
+        self.assertEqual(Service.objects.get(slug='electrical').card_title, 'Electrical Services')
+
+    def test_pages_show_database_services(self):
+        home = self.client.get(reverse('home')).content.decode()
+        self.assertIn('src="/media/services/plumbing-640.webp"', home)
+        self.assertIn('<h3 class="service-title">Electrical Services</h3>', home)
+        self.assertIn('Request bill payments', home)
+        services = self.client.get(reverse('services')).content.decode()
+        self.assertIn('srcset="/media/services/detail-garden-640.webp 640w, /media/services/detail-garden-1200.webp 1200w"', services)
+        self.assertIn('id="property-maintenance"', services)
+        self.assertIn('Tap and faucet repairs', services)
+        self.assertIn('href="/services/#plumbing">Plumbing Services</a>', home)        # footer
+        self.assertNotIn('id="carpentry"', services)                                    # form-only option
+        contact = self.client.get(reverse('contact')).content.decode()
+        self.assertIn('name="services" value="carpentry"', contact)
+
+    def test_hiding_editing_and_reordering(self):
+        from .models import Service
+        Service.objects.filter(slug='garden').update(is_published=False)
+        Service.objects.filter(slug='bill-payments').update(order=1, title='Bills Paid For You')
+        services = self.client.get(reverse('services')).content.decode()
+        self.assertNotIn('id="garden"', services)
+        self.assertLess(services.index('id="bill-payments"'), services.index('id="plumbing"'))
+        self.assertIn('Bills Paid For You', services)
+        contact = self.client.get(reverse('contact')).content.decode()
+        self.assertIn('name="services" value="garden"', contact)          # still offered in the form
+        self.assertLess(contact.index('value="bill-payments"'), contact.index('value="plumbing"'))
+        Service.objects.filter(slug='garden').update(in_enquiry_form=False)
+        contact = self.client.get(reverse('contact')).content.decode()
+        self.assertNotIn('value="garden"', contact)
+        response = self.client.post(reverse('contact'), {**VALID, 'form_ts': opened_seconds_ago(30), 'services': ['garden']})
+        self.assertContains(response, 'Please check the highlighted fields')    # retired keys are refused
+
+    def test_retired_services_keep_their_name_in_old_enquiries(self):
+        from .models import Service
+        enquiry = Enquiry.objects.create(full_name='A', email='a@example.com', services=['carpentry', 'gone'])
+        Service.objects.filter(enquiry_key='carpentry').update(in_enquiry_form=False, form_label='Carpentry work')
+        self.assertEqual(enquiry.services_display(), 'Carpentry work, gone')
+
+    def test_published_service_needs_its_website_content(self):
+        from django.core.exceptions import ValidationError
+        from .models import Service
+        service = Service(title='Pest Control', short_name='Pest control', slug='pest-control',
+                          enquiry_key='pest-control', form_label='Pest Control', is_published=True)
+        with self.assertRaises(ValidationError) as caught:
+            service.full_clean()
+        self.assertIn('card_image', caught.exception.message_dict)
+        service.is_published = False
+        service.full_clean()                                    # a form-only option needs no photos
+
+    def add_in_admin(self, **extra):
+        from django.contrib.auth import get_user_model
+        self.client.force_login(get_user_model().objects.create_superuser('admin', 'a@example.com', 'pw'))
+        data = {
+            'title': 'Pest Control Services', 'home_title': '', 'short_name': 'Pest control', 'slug': 'pest-control',
+            'icon': 'search', 'description': 'Termite and pest checks.', 'includes': 'Termite inspection\nAnt control',
+            'card_image': HeroSlideTests.photo(1600, 1200, name='card.jpg'), 'card_alt': 'A pest inspection',
+            'summary': 'Keep pests away.', 'intro': 'We arrange pest checks.', 'activities': 'Termites\nRodents',
+            'detail_image': HeroSlideTests.photo(1600, 1200, name='detail.jpg'), 'detail_alt': 'A sprayer',
+            'form_label': 'Pest Control', 'enquiry_key': 'pest-control', 'is_published': 'on',
+            'in_enquiry_form': 'on', 'order': '35', **extra}
+        return self.client.post(reverse('admin:core_service_add'), data)
+
+    def test_add_a_service_in_the_admin(self):
+        from PIL import Image
+        from .models import Service
+        with self.settings(MEDIA_ROOT=self.media):
+            self.assertEqual(self.client.get(reverse('admin:core_service_changelist')).status_code, 302)  # login needed
+            response = self.add_in_admin()
+            self.assertEqual(response.status_code, 302, response.content[:3000])
+            service = Service.objects.get(slug='pest-control')
+            for field, width in (('card_large', 1200), ('card_small', 640), ('detail_large', 1200), ('detail_small', 640)):
+                with Image.open(getattr(service, field).path) as image:
+                    self.assertEqual((image.format, image.width), ('WEBP', width))
+            home = self.client.get(reverse('home')).content.decode()
+            self.assertIn('Pest Control Services', home)
+            self.assertIn('data-preselect-service="pest-control">Request pest control', home)
+            self.assertIn('href="/services/#pest-control"', home)                   # footer
+            self.assertLess(home.index('value="home-cleaning"'), home.index('value="pest-control"'))   # order 35
+            self.assertLess(home.index('value="pest-control"'), home.index('value="deep-cleaning"'))
+            services = self.client.get(reverse('services')).content.decode()
+            self.assertIn('<li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Rodents</li>', services)
+            # The new service can be requested in the enquiry form
+            self.client.logout()
+            response = self.client.post(reverse('contact'), {**VALID, 'form_ts': opened_seconds_ago(30), 'services': ['pest-control']})
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(Enquiry.objects.get().services_display(), 'Pest Control')
+
+    def test_admin_edit_page_locks_the_key_and_guards_deleting(self):
+        from .models import Service
+        with self.settings(MEDIA_ROOT=self.media):
+            self.add_in_admin()
+            service = Service.objects.get(slug='pest-control')
+            page = self.client.get(reverse('admin:core_service_change', args=[service.pk])).content.decode()
+            self.assertNotIn('name="enquiry_key"', page)                 # shown, but not editable
+            self.assertIn('/media/services/card-640.webp', page)
+            delete_url = reverse('admin:core_service_delete', args=[service.pk])
+            self.assertEqual(self.client.get(delete_url).status_code, 200)             # unused: can be deleted
+            used = Service.objects.get(enquiry_key='plumbing')
+            Enquiry.objects.create(full_name='A', email='a@example.com', services=['plumbing'])
+            self.assertEqual(self.client.get(reverse('admin:core_service_delete', args=[used.pk])).status_code, 403)
+            changelist = self.client.get(reverse('admin:core_service_changelist')).content.decode()
+            self.assertNotIn('value="delete_selected"', changelist)
+            paths = [service.card_image.path, service.card_small.path, service.detail_large.path]
+            self.client.post(delete_url, {'post': 'yes'})
+            import os
+            self.assertFalse(any(os.path.exists(p) for p in paths))     # photos removed with the service
+
+
+class FAQTests(TestCase):
+    """FAQ sections come from the database and are managed in the admin (Website content > FAQs)."""
+
+    PAGES = {'home': 'home', 'services': 'services', 'how_it_works': 'how_it_works',
+             'why_choose_us': 'why_choose_us', 'service_areas': 'service_areas', 'contact': 'contact'}
+
+    def test_the_original_faqs_are_migrated(self):
+        from .models import FAQ
+        counts = {page: FAQ.objects.for_page(page).count() for page, _ in FAQ.PAGES}
+        self.assertEqual(counts, {'home': 6, 'services': 7, 'how_it_works': 8, 'why_choose_us': 6,
+                                  'service_areas': 5, 'contact': 6})
+        self.assertEqual(list(FAQ.objects.filter(lists_coverage=True).values_list('page', flat=True).order_by('page')),
+                         ['service_areas', 'why_choose_us'])
+
+    def test_every_page_shows_its_own_faqs_in_order(self):
+        from .models import FAQ
+        for page, url_name in self.PAGES.items():
+            with self.subTest(page=page):
+                html = self.client.get(reverse(url_name)).content.decode()
+                questions = list(FAQ.objects.for_page(page).values_list('question', flat=True))
+                positions = [html.index(f'<span>{escape(q)}</span>') for q in questions]   # the accordion
+                self.assertEqual(positions, sorted(positions))
+
+    def test_edit_hide_add_and_reorder(self):
+        from .models import FAQ
+        first = FAQ.objects.for_page('home').first()
+        FAQ.objects.filter(pk=first.pk).update(question='Is my key kept safe?', answer='Yes.\nIn a locked box.')
+        FAQ.objects.create(page='home', question='Do you work on Sundays?', answer='By arrangement.', order=1)
+        hidden = FAQ.objects.for_page('home').last()
+        FAQ.objects.filter(pk=hidden.pk).update(is_published=False)
+        html = self.client.get(reverse('home')).content.decode()
+        self.assertIn('<p>Yes.<br>In a locked box.</p>', html)
+        self.assertLess(html.index('Do you work on Sundays?'), html.index('Is my key kept safe?'))
+        self.assertNotIn(escape(hidden.question), html)
+        self.assertNotIn('Do you work on Sundays?', self.client.get(reverse('contact')).content.decode())
+
+    def test_page_without_faqs_leaves_the_section_and_structured_data_out(self):
+        import json, re
+        from .models import FAQ
+        FAQ.objects.filter(page='how_it_works').update(is_published=False)
+        html = self.client.get(reverse('how_it_works')).content.decode()
+        self.assertNotIn('data-accordion', html)
+        self.assertNotIn('FAQPage', html)
+        for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, flags=re.S):
+            json.loads(block)                                    # still valid JSON
+        html = self.client.get(reverse('why_choose_us')).content.decode()          # with FAQs: valid too
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, flags=re.S)
+        self.assertTrue(any('FAQPage' in block for block in blocks))
+        for block in blocks:
+            json.loads(block)
+
+    def test_coverage_answer_follows_the_flag_not_the_position(self):
+        from . import content
+        from .models import FAQ
+        flagged = FAQ.objects.get(page='service_areas', lists_coverage=True)
+        FAQ.objects.filter(pk=flagged.pk).update(order=999)          # moved to the end
+        with mock.patch.object(content, 'SERVICE_AREAS', CONFIRMED_PATTOM):
+            html = self.client.get(reverse('service_areas')).content.decode()
+            why = self.client.get(reverse('why_choose_us')).content.decode()
+        self.assertIn('We currently serve Pattom, Thiruvananthapuram.', html)
+        self.assertGreater(html.index('We currently serve Pattom'), html.index(escape(flagged.question)))
+        self.assertIn('We currently cover Pattom in Thiruvananthapuram.', why)
+        self.assertNotIn('We currently serve Pattom', self.client.get(reverse('service_areas')).content.decode())
+
+    def test_admin_add_and_copy_to_another_page(self):
+        from django.contrib.auth import get_user_model
+        from .models import FAQ
+        self.client.force_login(get_user_model().objects.create_superuser('admin', 'a@example.com', 'pw'))
+        changelist = reverse('admin:core_faq_changelist')
+        self.assertContains(self.client.get(changelist + '?page__exact=contact'), 'Can I discuss my property')
+        add = self.client.get(reverse('admin:core_faq_add') + '?_changelist_filters=page__exact%3Dcontact')
+        self.assertContains(add, '<option value="contact" selected>')
+        response = self.client.post(reverse('admin:core_faq_add'), {
+            'page': 'services', 'question': 'Do you clean water tanks?', 'answer': 'Yes, on request.',
+            'is_published': 'on', 'order': '5'})
+        self.assertEqual(response.status_code, 302)
+        self.assertContains(self.client.get(reverse('services')), 'Do you clean water tanks?')
+        faq = FAQ.objects.get(question='Do you clean water tanks?')
+        step_one = self.client.post(changelist, {'action': 'copy_to_page', '_selected_action': [faq.pk]})
+        self.assertContains(step_one, 'name="target_page"')
+        response = self.client.post(changelist, {'action': 'copy_to_page', '_selected_action': [faq.pk],
+                                                 'target_page': 'contact'})
+        self.assertRedirects(response, changelist + '?page__exact=contact', fetch_redirect_response=False)
+        copy = FAQ.objects.get(page='contact', question='Do you clean water tanks?')
+        self.assertFalse(copy.is_published)                           # hidden until checked
+        self.assertGreater(copy.order, 60)                            # after the page's existing questions

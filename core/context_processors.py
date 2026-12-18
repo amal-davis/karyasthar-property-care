@@ -4,6 +4,7 @@ from urllib.parse import quote_plus
 from django.conf import settings
 
 from . import content
+from .models import Service
 
 
 def map_links():
@@ -23,9 +24,11 @@ def site(request):
         'map_links': map_links(),
         'contact': content.CONTACT,
         'social_links': content.SOCIAL_LINKS,
-        'nav_services': content.SERVICES,
+        # Footer list: services shown on the website (admin: Website content > Services)
+        'nav_services': Service.objects.on_website().only('title', 'home_title', 'slug'),
         'current_year': date.today().year,
         # Bump when CSS/JS change so browsers fetch the new files (phase 2: ManifestStaticFilesStorage).
-        'asset_version': '39',
+        'asset_version': '42',
         'static_preview': getattr(settings, 'STATIC_PREVIEW', False),
+        'csrf_cookie_name': settings.CSRF_COOKIE_NAME,   # read by static/js/contact.js
     }

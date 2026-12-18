@@ -82,7 +82,7 @@
   .hero-slides { height: auto; min-height: max(650px, calc(82svh - var(--header-h))); max-height: none; }
   .hero-slide { align-items: flex-end; }
   .hero-slide-inner { padding-top: 5rem; padding-bottom: 8rem; }
-  .hero-slide-shade, .hero-slide--maintenance .hero-slide-shade {
+  .hero-slide-shade, .hero-slide--strong-shade .hero-slide-shade {
     background: linear-gradient(0deg, rgba(6, 26, 54, 0.94) 0%, rgba(6, 26, 54, 0.72) 45%, rgba(6, 26, 54, 0.3) 100%);
   }
   .hero-indicators { gap: 0.9rem; max-width: 420px; }

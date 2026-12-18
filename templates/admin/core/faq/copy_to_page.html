@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}
+{% load l10n %}
+{# Second step of the "Copy the selected FAQs to another page" action (core/admin.py, FAQAdmin.copy_to_page). #}
+
+{% block bodyclass %}{{ block.super }} app-{{ opts.app_label }} model-{{ opts.model_name }}{% endblock %}
+
+{% block content %}
+  <div class="border border-base-200 rounded-default shadow-xs dark:border-base-800">
+    <p class="font-semibold p-4 text-font-important-light dark:text-font-important-dark">
+      Copy these {{ faqs|length }} FAQ{{ faqs|length|pluralize }} to another page. The copies start hidden, so you can check them before they appear.
+    </p>
+    <div class="border-t border-base-200 p-4 dark:border-base-800">
+      <ul class="leading-relaxed list-disc pl-5">
+        {% for faq in faqs %}<li>{{ faq.question }} <span class="opacity-60">({{ faq.get_page_display }})</span></li>{% endfor %}
+      </ul>
+    </div>
+    <form method="post" class="border-t border-base-200 px-4 py-3 flex flex-wrap items-center gap-3 dark:border-base-800">
+      {% csrf_token %}
+      {% for faq in faqs %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ faq.pk|unlocalize }}">{% endfor %}
+      <input type="hidden" name="action" value="copy_to_page">
+      <label for="target_page" class="font-semibold">Copy to</label>
+      <select id="target_page" name="target_page" required
+              class="border border-base-200 rounded-default px-3 py-2 bg-white dark:bg-base-900 dark:border-base-700">
+        {% for value, label in pages %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="bg-primary-600 text-white font-medium px-3 py-2 rounded-default">Copy FAQs</button>
+      <a href="{% url 'admin:core_faq_changelist' %}" class="px-3 py-2">Cancel</a>
+    </form>
+  </div>
+{% endblock %}

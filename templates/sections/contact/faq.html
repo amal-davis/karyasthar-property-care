@@ -1,3 +1,4 @@
+{% if faqs %}
 <section class="section section--white faq contact-faq" id="contact-faq" aria-labelledby="faq-title">
   <div class="container-xl">
     <div class="row gx-lg-5 gy-5">
@@ -20,7 +21,7 @@
               </button>
             </h3>
             <div class="accordion-panel" id="cfaq-a{{ forloop.counter }}" role="region" aria-labelledby="cfaq-q{{ forloop.counter }}" hidden>
-              <p>{{ faq.answer }}</p>
+              <p>{{ faq.answer|linebreaksbr }}</p>
             </div>
           </div>
           {% endfor %}
@@ -29,3 +30,4 @@
     </div>
   </div>
 </section>
+{% endif %}

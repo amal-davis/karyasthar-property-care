@@ -35,6 +35,11 @@ jobs:
       - name: Run tests
         run: python manage.py test core
 
+      # A fresh SQLite database for the export: migrations create the tables and the sample testimonials
+      # (core/migrations/0005). The preview shows those samples, not the live site's admin content.
+      - name: Create the database
+        run: python manage.py migrate --noinput
+
       - name: Export static pages
         run: >
           python manage.py build_static_site

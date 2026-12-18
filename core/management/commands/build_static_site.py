@@ -3,7 +3,7 @@
     python manage.py build_static_site --base-path /karyasthar-property-care/ --host amal-davis.github.io
 
 Each page is rendered with Django's test client (no server needed) under the given base path, written to
-<out>/<page>/index.html, and the static folder is copied to <out>/static/. The preview is a showcase only:
+<out>/<page>/index.html, the static folder is copied to <out>/static/ and uploaded media to <out>/media/. The preview is a showcase only:
 pages carry a noindex tag and the Contact form explains that it cannot send enquiries (STATIC_PREVIEW).
 """
 import shutil
@@ -46,6 +46,7 @@ class Command(BaseCommand):
             'ALLOWED_HOSTS': [host],
             'FORCE_SCRIPT_NAME': base.rstrip('/') or None,
             'STATIC_URL': base + 'static/',
+            'MEDIA_URL': base + 'media/',
         }
         with override_settings(**overrides):
             client = Client(HTTP_HOST=host)
@@ -68,6 +69,9 @@ class Command(BaseCommand):
 
         for folder in settings.STATICFILES_DIRS:
             shutil.copytree(folder, out / 'static', dirs_exist_ok=True)
+        # Photos uploaded in the admin (hero slides). Only files the pages use are needed, but the folder is small.
+        if Path(settings.MEDIA_ROOT).is_dir():
+            shutil.copytree(settings.MEDIA_ROOT, out / 'media', dirs_exist_ok=True)
         (out / '.nojekyll').write_text('')  # serve files as they are, without Jekyll processing
         (out / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
         self.stdout.write(self.style.SUCCESS(f'Built {len(PAGES)} pages into {out}'))

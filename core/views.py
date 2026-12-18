@@ -8,12 +8,23 @@ from django.utils import timezone
 
 from . import content, locations
 from .forms import COUNTRY_CODES, EnquiryForm, new_form_timestamp
-from .models import Enquiry
+from .models import FAQ, Enquiry, HeroSlide, Service, Testimonial
 
 
 # Property location and local body fields, saved as given (display names from core/locations.py)
 LOCATION_FIELDS = ['district', 'taluk', 'village', 'house_number', 'local_body_type', 'local_body_name',
                    'ward_number', 'residents_association_number', 'local_contact_name', 'local_contact_phone']
+
+
+def page_faqs(page, coverage_answer=''):
+    """A page's FAQs (admin: Website content > FAQs). Questions marked "answer with the confirmed service areas"
+    get `coverage_answer` instead of their own answer, once there is one."""
+    faqs = list(FAQ.objects.for_page(page))
+    if coverage_answer:
+        for faq in faqs:
+            if faq.lists_coverage:
+                faq.answer = coverage_answer
+    return faqs
 
 
 def confirmed_areas():
@@ -39,15 +50,19 @@ def location_enquiry_url(location):
 
 def home(request):
     context = {
-        'hero_slides': content.HERO_SLIDES,
-        'services': content.SERVICES,
+        # Managed in the admin (Website content > Hero slides); only published ones are shown.
+        'hero_slides': list(HeroSlide.objects.filter(is_published=True).exclude(image_large='')),
+        # Managed in the admin (Website content > Services); only those shown on the website.
+        'services': list(Service.objects.on_website()),
         'steps': content.STEPS,
         'long_term_care': content.LONG_TERM_CARE,
         'reasons': content.REASONS,
         'service_areas': content.SERVICE_AREAS,
-        'testimonials': content.TESTIMONIALS,
-        'faqs': content.FAQS,
+        # Managed in the admin (Website content > Testimonials); only published ones are shown.
+        'testimonials': list(Testimonial.objects.filter(is_published=True)),
+        'faqs': page_faqs('home'),
     }
+    context['testimonials_have_samples'] = any(t.is_sample for t in context['testimonials'])
     response, form_context = handle_enquiry(request, reverse('home'))
     if response:
         return response
@@ -60,19 +75,19 @@ def about(request):
         'challenges': content.ABOUT_CHALLENGES,
         'approach': content.ABOUT_APPROACH,
         'values': content.ABOUT_VALUES,
-        'services': content.SERVICES,
+        'services': list(Service.objects.on_website()),
     }
     return render(request, 'about.html', context)
 
 
 def services(request):
     context = {
-        'catalogue': content.SERVICE_CATALOGUE,
+        'catalogue': list(Service.objects.on_website()),
         'maintenance_reasons': content.MAINTENANCE_REASONS,
         'steps': content.SERVICE_STEPS,
         'service_areas': confirmed_areas(),
         'areas_confirmed': bool(confirmed_areas()),
-        'faqs': content.SERVICE_FAQS,
+        'faqs': page_faqs('services'),
     }
     return render(request, 'services.html', context)
 
@@ -87,18 +102,19 @@ def how_it_works(request):
         'abroad_points': content.ABROAD_POINTS,
         'coordination_points': points,
         'flex_options': content.FLEX_OPTIONS,
-        'faqs': content.HOW_FAQS,
+        'faqs': page_faqs('how_it_works'),
     }
     return render(request, 'how_it_works.html', context)
 
 
 def why_choose_us(request):
-    faqs = [dict(f) for f in content.WHY_FAQS]
     areas = confirmed_areas()
+    coverage = ''
     if areas:
         names = ', '.join(a['name'] for a in areas)
-        faqs[-1]['answer'] = (f'We currently cover {names} in Thiruvananthapuram. Property elsewhere in the city? '
-                              'Mention its location in your enquiry and our team will confirm whether we can help.')
+        coverage = (f'We currently cover {names} in Thiruvananthapuram. Property elsewhere in the city? '
+                    'Mention its location in your enquiry and our team will confirm whether we can help.')
+    faqs = page_faqs('why_choose_us', coverage)
     points = list(content.TRANSPARENCY_POINTS)
     if content.WORK_REPORTS_CONFIRMED:
         points.append(content.WORK_REPORTS_POINT)
@@ -120,11 +136,12 @@ def service_areas(request):
                       'enquiry_url': location_enquiry_url(place),
                       'has_city_pin': area.get('x') is not None and area.get('y') is not None})
 
-    faqs = [dict(f) for f in content.AREA_FAQS]
+    coverage = ''
     if areas:
         names = ', '.join(a['place'] for a in areas)
-        faqs[0]['answer'] = (f'We currently serve {names}. Property somewhere else? Mention its location in your '
-                             'enquiry and our team will confirm whether we can help.')
+        coverage = (f'We currently serve {names}. Property somewhere else? Mention its location in your '
+                    'enquiry and our team will confirm whether we can help.')
+    faqs = page_faqs('service_areas', coverage)
 
     base = content.SERVICE_BASE
     context = {
@@ -133,7 +150,7 @@ def service_areas(request):
         'city_areas': [{'name': a['name'], 'x': a['x'], 'y': a['y']} for a in areas if a['has_city_pin']],
         'base': {**base, **kerala_point(base['lat'], base['lng'])},
         'base_enquiry_url': location_enquiry_url(base['name']),
-        'services': content.SERVICE_CATALOGUE,
+        'services': list(Service.objects.on_website()),
         'nri_points': content.AREA_NRI_POINTS,
         'faqs': faqs,
     }
@@ -213,7 +230,7 @@ def handle_enquiry(request, page_url):
             save_failed = True
     else:
         # "Request This Service" links (e.g. /contact/?service=plumbing) tick that service.
-        valid = dict(Enquiry.SERVICES)
+        valid = dict(Service.enquiry_choices())
         preselected = [v for v in request.GET.getlist('service') if v in valid][:3]
         # "Enquire About This Location" links and the Service Areas location box fill in the property location.
         location = ' '.join(request.GET.get('location', '').split())[:160]
@@ -224,12 +241,12 @@ def handle_enquiry(request, page_url):
         'enquiry_url': page_url,
         'form': form,
         'selected_services': form['services'].value() or [],
-        'preselected_labels': [dict(Enquiry.SERVICES)[v] for v in form.initial.get('services', [])] if not form.is_bound else [],
+        'preselected_labels': [dict(form.fields['services'].choices)[v] for v in form.initial.get('services', [])] if not form.is_bound else [],
         'save_failed': save_failed,
         'sent_name': request.session.pop('enquiry_sent', None),
         'country_codes': COUNTRY_CODES,
         'property_types': Enquiry.PROPERTY_TYPES,
-        'enquiry_services': Enquiry.SERVICES,
+        'enquiry_services': form.fields['services'].choices,
         'bill_types': Enquiry.BILL_TYPES,
         'selected_bills': form['bill_types'].value() or [],
         'frequencies': Enquiry.FREQUENCIES,
@@ -252,6 +269,16 @@ def contact(request):
         'whatsapp_chat_url': f'https://wa.me/{whatsapp}?text={quote(content.WHATSAPP_MESSAGE)}' if whatsapp else '',
         'whatsapp_message': content.WHATSAPP_MESSAGE,
         'service_areas': content.SERVICE_AREAS,
-        'faqs': content.CONTACT_FAQS,
+        'faqs': page_faqs('contact'),
     }
     return render(request, 'contact.html', context)
+
+
+def csrf_failure(request, reason=''):
+    """settings.CSRF_FAILURE_VIEW: a friendly page instead of Django's bare 403 when a form's CSRF token is refused.
+
+    Django still refuses the request (status 403, nothing is saved); this only explains what to do next.
+    """
+    form_pages = {reverse('home'), reverse('contact')}
+    form_url = (request.path if request.path in form_pages else reverse('contact')) + '#enquiry-form'
+    return render(request, '403_csrf.html', {'form_url': form_url}, status=403)

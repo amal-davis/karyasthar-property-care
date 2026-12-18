@@ -287,10 +287,25 @@
       return;
     }
 
+    syncCsrfToken();
     statusBox.hidden = true;
     form.setAttribute('data-submitting', 'true');
     setLoading(true);
   });
+
+  // Django gives the browser a new CSRF cookie at every login (e.g. into the admin in another tab), which makes
+  // the token printed in a page that was already open stale: Django then refuses the enquiry with a 403.
+  // Just before sending, copy the browser's current CSRF cookie into the form (Django's documented way to
+  // read the token in JavaScript). The server still checks the token, so CSRF protection is unchanged.
+  function syncCsrfToken() {
+    var field = form.querySelector('input[name="csrfmiddlewaretoken"]');
+    var name = form.getAttribute('data-csrf-cookie') || 'csrftoken';
+    if (!field) return;
+    document.cookie.split(';').forEach(function (part) {
+      var pair = part.trim().split('=');
+      if (pair[0] === name && pair[1]) field.value = decodeURIComponent(pair.slice(1).join('='));
+    });
+  }
 
   // Coming back with the browser's Back button: re-enable the button
   window.addEventListener('pageshow', function (e) {

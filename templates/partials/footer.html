@@ -37,7 +37,7 @@
         <h2 class="footer-heading">Services</h2>
         <ul class="footer-links">
           {% for service in nav_services %}
-          <li><a href="{% url 'services' %}#{{ service.slug }}">{{ service.title }}</a></li>
+          <li><a href="{% url 'services' %}#{{ service.slug }}">{{ service.card_title }}</a></li>
           {% endfor %}
         </ul>
       </div>

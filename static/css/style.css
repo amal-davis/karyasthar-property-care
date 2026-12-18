@@ -189,8 +189,8 @@ main:focus { outline: none; }
     linear-gradient(90deg, rgba(6, 26, 54, 0.84) 0%, rgba(6, 26, 54, 0.62) 42%, rgba(6, 26, 54, 0.16) 80%),
     linear-gradient(0deg, rgba(6, 26, 54, 0.72) 0%, rgba(6, 26, 54, 0) 36%);
 }
-/* The interior photo is much brighter, so its overlay is a touch denser */
-.hero-slide--maintenance .hero-slide-shade {
+/* "Darker" text background (HeroSlide.overlay), for bright photos */
+.hero-slide--strong-shade .hero-slide-shade {
   background:
     linear-gradient(90deg, rgba(6, 26, 54, 0.9) 0%, rgba(6, 26, 54, 0.7) 42%, rgba(6, 26, 54, 0.22) 78%),
     linear-gradient(0deg, rgba(6, 26, 54, 0.75) 0%, rgba(6, 26, 54, 0) 40%);
@@ -490,6 +490,9 @@ main:focus { outline: none; }
 }
 .testimonial figure:hover { transform: translateY(-4px); box-shadow: var(--shadow-soft); }
 .testimonial-mark { display: block; height: 2.6rem; font-family: Georgia, serif; font-size: 4.5rem; line-height: 1; color: var(--green); }
+.testimonial-rating { display: flex; gap: 0.2rem; margin: 0.35rem 0 0.9rem; color: #e0a526; }
+.testimonial-rating .icon { width: 1rem; height: 1rem; fill: currentColor; stroke-width: 1.25; }
+.testimonial-rating .icon.is-empty { fill: none; color: var(--line-strong); }
 .testimonial blockquote { flex: 1; margin: 0 0 1.75rem; }
 .testimonial blockquote p { margin: 0; font-family: var(--font-head); font-size: 1.1rem; font-weight: 500; line-height: 1.55; color: var(--navy-950); letter-spacing: -0.01em; }
 .testimonial.is-sample blockquote p { color: var(--muted); font-style: italic; }
