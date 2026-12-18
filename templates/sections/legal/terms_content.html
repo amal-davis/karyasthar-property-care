@@ -86,6 +86,11 @@
     {% else %}
     <li><strong>Payment terms:</strong> the amount, the accepted payment methods, when payment is due and whether any advance is needed are communicated with your estimate and agreed with you before work begins.</li>
     {% endif %}
+    {% if legal.bill_payment_terms %}
+    <li><strong>Bill payments:</strong> {{ legal.bill_payment_terms }}</li>
+    {% else %}
+    <li><strong>Bill payments:</strong> if you ask us to pay bills such as land tax, property tax, electricity or water bills on your behalf, how the payments are funded, how receipts are shared with you and any service charge are agreed with you before we pay any bill.</li>
+    {% endif %}
     <li><strong>Taxes:</strong> where taxes apply, this will be shown in the estimate or invoice.</li>
     <li><strong>Additional work:</strong> any additional work is charged only as separately agreed with you.</li>
   </ul>

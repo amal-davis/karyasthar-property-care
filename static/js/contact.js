@@ -38,6 +38,32 @@
   var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var byId = function (id) { return document.getElementById(id); };
 
+  function phoneError(v) {
+    if (!/^\+?[\d\s()-]+$/.test(v)) return 'Please use digits only, e.g. 50 123 4567.';
+    var digits = v.replace(/\D/g, '').length;
+    if (digits < 6 || digits > 15) return 'Please enter a valid phone number.';
+  }
+
+  // A dependent dropdown is required only while it has options to choose from
+  function dependentError(id, message) {
+    var el = byId(id);
+    if (el && !el.disabled && el.required && !el.value) return message;
+  }
+
+  // Bill Payments: its bill choices show only while the service is ticked, "Other bills" asks for details
+  var billService = form.querySelector('input[name="services"][value="bill-payments"]');
+  var billOptions = form.querySelector('[data-bill-options]');
+  var billOther = form.querySelector('[data-bill-other-toggle]');
+  var billOtherField = form.querySelector('[data-bill-other]');
+  function updateBills() {
+    if (billOptions) billOptions.hidden = !(billService && billService.checked);
+    if (billOtherField) billOtherField.hidden = !(billOther && billOther.checked);
+    if (billOptions && billOptions.hidden) { showError('f-bills', ''); showError('f-bill-other', ''); }
+  }
+  if (billService) billService.addEventListener('change', updateBills);
+  if (billOther) billOther.addEventListener('change', updateBills);
+
+  // Keys are checked in this order, so the first problem on the page is the one focused
   var rules = {
     'f-name': function () {
       var v = byId('f-name').value.trim();
@@ -53,15 +79,31 @@
       var v = byId('f-phone').value.trim();
       if (!code) return 'Please choose a country code.';
       if (!v) return 'Please enter your phone or WhatsApp number.';
-      if (!/^\+?[\d\s()-]+$/.test(v)) return 'Please use digits only, e.g. 50 123 4567.';
-      var digits = v.replace(/\D/g, '').length;
-      if (digits < 6 || digits > 15) return 'Please enter a valid phone number.';
+      var problem = phoneError(v);
+      if (problem) return problem;
       if (code === 'other' && v.charAt(0) !== '+') return 'Please start the number with your country code, e.g. +32 470 12 34 56.';
     },
     'f-country': function () { if (!byId('f-country').value.trim()) return 'Please tell us which country you live in.'; },
+    'f-district': function () { if (!byId('f-district').value) return 'Please select the district.'; },
+    'f-taluk': function () { return dependentError('f-taluk', 'Please select the taluk.'); },
+    'f-village': function () { return dependentError('f-village', 'Please select the village.'); },
+    'f-house': function () { if (!byId('f-house').value.trim()) return 'Please enter the house number.'; },
     'f-location': function () { if (!byId('f-location').value.trim()) return 'Please enter the area or address of the property.'; },
     'f-type': function () { if (!byId('f-type').value) return 'Please select the property type.'; },
+    'f-body-type': function () { if (!byId('f-body-type').value) return 'Please select the local body type.'; },
+    'f-body-name': function () { return dependentError('f-body-name', 'Please select the local body name.'); },
+    'f-ward': function () { if (!byId('f-ward').value.trim()) return 'Please enter the ward number.'; },
+    'f-local-phone': function () {
+      var v = byId('f-local-phone').value.trim();
+      if (v) return phoneError(v);
+    },
     'f-services': function () { if (!byId('f-services').querySelector('input:checked')) return 'Please select at least one service.'; },
+    'f-bills': function () {
+      if (billService && billService.checked && !byId('f-bills').querySelector('input:checked')) return 'Please select the bills you would like us to pay.';
+    },
+    'f-bill-other': function () {
+      if (billService && billService.checked && billOther && billOther.checked && !byId('f-bill-other').value.trim()) return 'Please tell us which other bills you would like us to pay.';
+    },
     'f-frequency': function () { if (!byId('f-frequency').querySelector('input:checked')) return 'Please choose how often you need the service.'; },
     'f-method': function () { if (!byId('f-method').querySelector('input:checked')) return 'Please choose how we should contact you.'; },
     'f-consent': function () { if (!byId('f-consent').checked) return 'Please agree to the Privacy Policy so we can contact you.'; }
@@ -112,6 +154,84 @@
       el.addEventListener('input', function () { if (el.hasAttribute('aria-invalid')) validate(id); });
     }
   });
+
+  // Property location and local body: dependent dropdowns.
+  // The server renders every option in <optgroup data-parent="..."> groups (so the form works without JavaScript);
+  // here each dropdown keeps only the group that matches its parent choice. Data source: core/locations.py.
+  function DependentSelect(id) {
+    var select = byId(id);
+    this.id = id;
+    this.select = select;
+    this.hint = form.querySelector('[data-hint-for="' + id + '"]');
+    this.reqMark = select.closest('.field').querySelector('[data-req-mark]');
+    this.groups = {};
+    var groups = this.groups;
+    select.querySelectorAll('optgroup').forEach(function (group) {
+      groups[group.getAttribute('data-parent')] = Array.prototype.map.call(group.querySelectorAll('option'), function (o) {
+        return o.value;
+      });
+    });
+  }
+
+  // key: the parent choice ("District" or "District|Taluk"); null while the parent is not chosen.
+  // unavailable: the parent is chosen but has no list yet (data supplied for Thiruvananthapuram district so far).
+  DependentSelect.prototype.update = function (key, unavailable, notListedText) {
+    var select = this.select;
+    var keep = select.value;
+    var values = key ? this.groups[key] : null;
+    var placeholder = new Option(select.getAttribute('data-placeholder'), '');
+    select.innerHTML = '';
+    select.appendChild(placeholder);
+
+    if (values && values.length) {
+      values.forEach(function (v) { select.appendChild(new Option(v, v)); });
+      select.value = values.indexOf(keep) !== -1 ? keep : '';
+      select.disabled = false;
+      select.required = true;
+      this.setHint('');
+    } else {
+      select.value = '';
+      select.disabled = true;
+      select.required = false;
+      if (key || unavailable) {
+        placeholder.text = 'Not listed yet';
+        this.setHint(key ? notListedText : '');   // when the parent itself is not listed, its hint already says so
+      } else {
+        placeholder.text = select.getAttribute('data-wait-text');
+        this.setHint('');
+      }
+    }
+    if (this.reqMark) this.reqMark.hidden = select.disabled && Boolean(key || unavailable);
+    if (select.value !== keep || select.disabled) showError(this.id, '');
+    return select.disabled ? null : select.value;
+  };
+
+  DependentSelect.prototype.setHint = function (text) {
+    if (!this.hint) return;
+    this.hint.textContent = text;
+    this.hint.hidden = !text;
+  };
+
+  var district = byId('f-district');
+  var bodyType = byId('f-body-type');
+  var taluk = new DependentSelect('f-taluk');
+  var village = new DependentSelect('f-village');
+  var bodyName = new DependentSelect('f-body-name');
+  var notListed = 'The list for this area is not available on the form yet. Please include it under Address / Locality and our team will confirm the details.';
+
+  function updateLocation() {
+    var d = district.value;
+    var t = taluk.update(d || null, false, notListed);
+    village.update(d && t ? d + '|' + t : null, Boolean(d) && taluk.select.disabled, notListed);
+    var type = bodyType.value;
+    bodyName.update(d && type ? d + '|' + type : null, false, notListed);
+  }
+
+  district.addEventListener('change', updateLocation);
+  taluk.select.addEventListener('change', updateLocation);
+  bodyType.addEventListener('change', updateLocation);
+  updateLocation();   // keeps choices returned by the server after a validation error
+  updateBills();
 
   // Character counter for the message
   var message = byId('f-message');

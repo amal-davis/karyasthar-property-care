@@ -150,6 +150,16 @@ SERVICES = [
         'description': 'Planned upkeep for your whole property. We coordinate the work you need, one-time or on a regular basis.',
         'includes': ['Periodic property visits', 'Upkeep of unoccupied homes', 'Coordinating multiple services', 'Updates shared with you'],
     },
+    {
+        'slug': 'bill-payments',
+        'title': 'Bill Payments',
+        'short': 'Bill payments',
+        'icon': 'receipt',
+        'image': 'images/services/bill-payments',
+        'alt': 'A person at a laptop holding a smartphone, managing tasks online',
+        'description': 'Land tax, property tax, electricity, water and other property bills, paid on your behalf so nothing is missed while you are away.',
+        'includes': ['Land tax', 'Property tax', 'Electricity bills', 'Water bills', 'Other property-related bills'],
+    },
 ]
 
 STEPS = [
@@ -486,6 +496,25 @@ SERVICE_CATALOGUE = [
             'General property care',
         ],
     },
+    {
+        'slug': 'bill-payments',
+        'title': 'Bill Payments',
+        'icon': 'receipt',
+        'enquiry_value': 'bill-payments',
+        'summary': 'Keep your property dues up to date. We pay land tax, property tax, electricity, water and other bills on your behalf.',
+        'card_image': 'images/services/bill-payments',
+        'card_alt': 'A person at a laptop holding a smartphone, managing tasks online',
+        'detail_image': 'images/services-page/detail-bill-payments',
+        'detail_alt': 'A person at a laptop holding a smartphone, managing tasks online',
+        'intro': 'Taxes and utility bills keep arriving even when nobody is living in the house. Tell us which bills you would like us to handle, and how they are paid and the receipts shared with you are agreed with you before we pay anything on your behalf.',
+        'activities': [
+            'Land tax',
+            'Property tax',
+            'Electricity bill',
+            'Water bill',
+            'Other property-related bills',
+        ],
+    },
 ]
 
 MAINTENANCE_REASONS = [
@@ -619,7 +648,8 @@ HOW_STEPS = [
      'text': 'Once the work is approved, our team coordinates the required maintenance services and communicates with you according to the agreed arrangements.'},
 ]
 
-ENQUIRY_DETAILS = ['Contact information', 'Property location', 'Property type', 'Required services',
+ENQUIRY_DETAILS = ['Contact information', 'Property location and local body details', 'Property type',
+                   'A local contact person (optional)', 'Required services',
                    'Maintenance frequency preference', 'Additional requirements']
 
 HOW_DETAILS = [
@@ -752,6 +782,7 @@ LEGAL = {
     # Commercial terms, each as one or two sentences. Until confirmed: "as agreed with you before work begins".
     'payment_terms': None,             # methods, timing, advances, taxes
     'cancellation_policy': None,       # notice, charges, rescheduling
+    'bill_payment_terms': None,        # Bill Payments: how bills are funded (advance or reimbursement), receipts, any service charge
     # Who carries out the work: own staff, independent professionals, or both. Until confirmed the terms say
     # "members of our team or skilled workers and service providers we coordinate".
     'service_provider_model': None,

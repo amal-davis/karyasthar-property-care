@@ -238,3 +238,11 @@
   .page-hero-actions { flex-direction: column; }
   .page-hero-actions .btn { width: 100%; }
 }
+
+/* Service grids: a card left alone on the last row sits in the middle, not under the first column */
+@media (min-width: 992px) {
+  .services-grid > .service-card:last-child:nth-child(3n + 1) { grid-column: 2; margin-top: 4.5rem; }
+}
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .services-grid > .service-card:last-child:nth-child(2n + 1) { grid-column: 1 / -1; justify-self: center; width: calc((100% - 1.5rem) / 2); }
+}

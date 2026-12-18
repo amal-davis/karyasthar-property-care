@@ -104,13 +104,62 @@
               </div>
             </fieldset>
 
-            {# 02. Property information #}
-            <fieldset class="form-group">
-              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">02</span> Your Property</legend>
+            {% comment %} 02. Property location. Taluk, Village and Local Body Name list every option in groups (they work without
+               JavaScript); contact.js shows only the group that matches the parent choice. Data: core/locations.py {% endcomment %}
+            <fieldset class="form-group" data-location-form>
+              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">02</span> Property Location</legend>
               <div class="row g-3 g-md-4">
                 <div class="col-md-6 field">
-                  <label for="f-location">Property Location <span class="req" aria-hidden="true">*</span></label>
-                  <input id="f-location" name="property_location" type="text" autocomplete="off" required maxlength="160" placeholder="e.g. Pattom, Thiruvananthapuram"
+                  <label for="f-district">District <span class="req" aria-hidden="true">*</span></label>
+                  <div class="select-wrap">
+                    <select id="f-district" name="district" required aria-describedby="f-district-err"{% if form.district.errors %} aria-invalid="true"{% endif %}>
+                      <option value="">Select District</option>
+                      {% for district in districts %}<option value="{{ district }}"{% if form.district.value == district %} selected{% endif %}>{{ district }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <p class="field-error" id="f-district-err" data-error-for="f-district">{{ form.district.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-taluk">Taluk <span class="req" aria-hidden="true" data-req-mark>*</span></label>
+                  <div class="select-wrap">
+                    <select id="f-taluk" name="taluk" aria-describedby="f-taluk-hint f-taluk-err" data-dependent-select
+                            data-placeholder="Select Taluk" data-wait-text="Select a district first"{% if form.taluk.errors %} aria-invalid="true"{% endif %}>
+                      <option value="">Select Taluk</option>
+                      {% for district, taluks in taluk_groups %}
+                      <optgroup label="{{ district }}" data-parent="{{ district }}">
+                        {% for taluk in taluks %}<option value="{{ taluk }}"{% if form.taluk.value == taluk and form.district.value == district %} selected{% endif %}>{{ taluk }}</option>{% endfor %}
+                      </optgroup>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <p class="field-hint field-hint--below" id="f-taluk-hint" data-hint-for="f-taluk" hidden></p>
+                  <p class="field-error" id="f-taluk-err" data-error-for="f-taluk">{{ form.taluk.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-village">Village <span class="req" aria-hidden="true" data-req-mark>*</span></label>
+                  <div class="select-wrap">
+                    <select id="f-village" name="village" aria-describedby="f-village-hint f-village-err" data-dependent-select
+                            data-placeholder="Select Village" data-wait-text="Select a taluk first"{% if form.village.errors %} aria-invalid="true"{% endif %}>
+                      <option value="">Select Village</option>
+                      {% for district, taluk, villages in village_groups %}
+                      <optgroup label="{{ taluk }} ({{ district }})" data-parent="{{ district }}|{{ taluk }}">
+                        {% for village in villages %}<option value="{{ village }}"{% if form.village.value == village and form.taluk.value == taluk and form.district.value == district %} selected{% endif %}>{{ village }}</option>{% endfor %}
+                      </optgroup>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <p class="field-hint field-hint--below" id="f-village-hint" data-hint-for="f-village" hidden></p>
+                  <p class="field-error" id="f-village-err" data-error-for="f-village">{{ form.village.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-house">House Number <span class="req" aria-hidden="true">*</span></label>
+                  <input id="f-house" name="house_number" type="text" required maxlength="40" autocomplete="off" placeholder="e.g. TC 12/345"
+                         value="{{ form.house_number.value|default_if_none:'' }}" aria-describedby="f-house-err"{% if form.house_number.errors %} aria-invalid="true"{% endif %}>
+                  <p class="field-error" id="f-house-err" data-error-for="f-house">{{ form.house_number.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-location">Address / Locality <span class="req" aria-hidden="true">*</span></label>
+                  <input id="f-location" name="property_location" type="text" autocomplete="off" required maxlength="160" placeholder="House name, street or landmark"
                          value="{{ form.property_location.value|default_if_none:'' }}" aria-describedby="f-location-err"{% if form.property_location.errors %} aria-invalid="true"{% endif %}>
                   <p class="field-error" id="f-location-err" data-error-for="f-location">{{ form.property_location.errors.0 }}</p>
                 </div>
@@ -127,9 +176,74 @@
               </div>
             </fieldset>
 
-            {# 03. Service requirements #}
+            {# 03. Local body #}
             <fieldset class="form-group">
-              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">03</span> Services Needed</legend>
+              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">03</span> Local Body Details</legend>
+              <div class="row g-3 g-md-4">
+                <div class="col-md-6 field">
+                  <label for="f-body-type">Local Body Type <span class="req" aria-hidden="true">*</span></label>
+                  <div class="select-wrap">
+                    <select id="f-body-type" name="local_body_type" required aria-describedby="f-body-type-err"{% if form.local_body_type.errors %} aria-invalid="true"{% endif %}>
+                      <option value="">Select Local Body Type</option>
+                      {% for value, label in local_body_types %}<option value="{{ value }}"{% if form.local_body_type.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                    </select>
+                  </div>
+                  <p class="field-error" id="f-body-type-err" data-error-for="f-body-type">{{ form.local_body_type.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-body-name">Local Body Name <span class="req" aria-hidden="true" data-req-mark>*</span></label>
+                  <div class="select-wrap">
+                    <select id="f-body-name" name="local_body_name" aria-describedby="f-body-name-hint f-body-name-err" data-dependent-select
+                            data-placeholder="Select Local Body Name" data-wait-text="Select the district and local body type first"{% if form.local_body_name.errors %} aria-invalid="true"{% endif %}>
+                      <option value="">Select Local Body Name</option>
+                      {% for district, type_key, type_label, names in local_body_groups %}
+                      <optgroup label="{{ type_label }} ({{ district }})" data-parent="{{ district }}|{{ type_key }}">
+                        {% for name in names %}<option value="{{ name }}"{% if form.local_body_name.value == name and form.local_body_type.value == type_key and form.district.value == district %} selected{% endif %}>{{ name }}</option>{% endfor %}
+                      </optgroup>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <p class="field-hint field-hint--below" id="f-body-name-hint" data-hint-for="f-body-name" hidden></p>
+                  <p class="field-error" id="f-body-name-err" data-error-for="f-body-name">{{ form.local_body_name.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-ward">Ward Number <span class="req" aria-hidden="true">*</span></label>
+                  <input id="f-ward" name="ward_number" type="text" inputmode="numeric" required maxlength="20" autocomplete="off" placeholder="e.g. 14"
+                         value="{{ form.ward_number.value|default_if_none:'' }}" aria-describedby="f-ward-err"{% if form.ward_number.errors %} aria-invalid="true"{% endif %}>
+                  <p class="field-error" id="f-ward-err" data-error-for="f-ward">{{ form.ward_number.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-ra">Residents' Association Number <span class="optional">(optional)</span></label>
+                  <input id="f-ra" name="residents_association_number" type="text" maxlength="40" autocomplete="off" placeholder="If the property has one"
+                         value="{{ form.residents_association_number.value|default_if_none:'' }}" aria-describedby="f-ra-err"{% if form.residents_association_number.errors %} aria-invalid="true"{% endif %}>
+                  <p class="field-error" id="f-ra-err" data-error-for="f-ra">{{ form.residents_association_number.errors.0 }}</p>
+                </div>
+              </div>
+            </fieldset>
+
+            {# 04. Local contact person #}
+            <fieldset class="form-group" aria-describedby="f-local-hint">
+              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">04</span> Local Contact Person <span class="optional">(optional)</span></legend>
+              <p class="field-hint" id="f-local-hint">Someone near the property, such as a relative or neighbour, we can coordinate access with.</p>
+              <div class="row g-3 g-md-4">
+                <div class="col-md-6 field">
+                  <label for="f-local-name">Local Contact Person's Name</label>
+                  <input id="f-local-name" name="local_contact_name" type="text" maxlength="120" autocomplete="off"
+                         value="{{ form.local_contact_name.value|default_if_none:'' }}" aria-describedby="f-local-name-err"{% if form.local_contact_name.errors %} aria-invalid="true"{% endif %}>
+                  <p class="field-error" id="f-local-name-err" data-error-for="f-local-name">{{ form.local_contact_name.errors.0 }}</p>
+                </div>
+                <div class="col-md-6 field">
+                  <label for="f-local-phone">Local Contact Person's Phone Number</label>
+                  <input id="f-local-phone" name="local_contact_phone" type="tel" inputmode="tel" maxlength="24" autocomplete="off" placeholder="e.g. +91 98765 43210"
+                         value="{{ form.local_contact_phone.value|default_if_none:'' }}" aria-describedby="f-local-phone-err"{% if form.local_contact_phone.errors %} aria-invalid="true"{% endif %}>
+                  <p class="field-error" id="f-local-phone-err" data-error-for="f-local-phone">{{ form.local_contact_phone.errors.0 }}</p>
+                </div>
+              </div>
+            </fieldset>
+
+            {# 05. Service requirements #}
+            <fieldset class="form-group">
+              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">05</span> Services Needed</legend>
               <fieldset class="field" id="f-services" aria-describedby="f-services-hint f-services-err"{% if form.services.errors %} aria-invalid="true"{% endif %}>
                 <legend>Required Services <span class="req" aria-hidden="true">*</span></legend>
                 <p class="field-hint" id="f-services-hint">{% if preselected_labels %}{{ preselected_labels|join:", " }} is selected for you. Add any other services that apply.{% else %}Select all that apply.{% endif %}</p>
@@ -142,6 +256,27 @@
                   {% endfor %}
                 </div>
                 <p class="field-error" id="f-services-err" data-error-for="f-services">{{ form.services.errors.0 }}</p>
+              </fieldset>
+
+              {# Shown with the Bill Payments service (contact.js hides it otherwise; without JavaScript it stays visible). #}
+              <fieldset class="field field--spaced bill-options" id="f-bills" aria-describedby="f-bills-hint f-bills-err" data-bill-options{% if form.bill_types.errors %} aria-invalid="true"{% endif %}>
+                <legend>Which bills should we pay? <span class="req" aria-hidden="true">*</span></legend>
+                <p class="field-hint" id="f-bills-hint">For the Bill Payments service. Select all that apply.</p>
+                <div class="choice-grid check-grid">
+                  {% for value, label in bill_types %}
+                  <label class="choice">
+                    <input type="checkbox" name="bill_types" value="{{ value }}"{% if value in selected_bills %} checked{% endif %}{% if value == 'other' %} data-bill-other-toggle{% endif %}>
+                    <span class="choice-box"><span class="check-mark" aria-hidden="true"></span>{{ label }}</span>
+                  </label>
+                  {% endfor %}
+                </div>
+                <p class="field-error" id="f-bills-err" data-error-for="f-bills">{{ form.bill_types.errors.0 }}</p>
+                <div class="field bill-other" data-bill-other>
+                  <label for="f-bill-other">Other bills <span class="optional">(please specify)</span></label>
+                  <input id="f-bill-other" name="other_bill_details" type="text" maxlength="120" autocomplete="off" placeholder="e.g. building tax, gas connection"
+                         value="{{ form.other_bill_details.value|default_if_none:'' }}" aria-describedby="f-bill-other-err"{% if form.other_bill_details.errors %} aria-invalid="true"{% endif %}>
+                  <p class="field-error" id="f-bill-other-err" data-error-for="f-bill-other">{{ form.other_bill_details.errors.0 }}</p>
+                </div>
               </fieldset>
 
               <fieldset class="field field--spaced" id="f-frequency" aria-describedby="f-frequency-hint f-frequency-err"{% if form.frequency.errors %} aria-invalid="true"{% endif %}>
@@ -159,9 +294,9 @@
               </fieldset>
             </fieldset>
 
-            {# 04. Contact preference and notes #}
+            {# 06. Contact preference and notes #}
             <fieldset class="form-group">
-              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">04</span> How Should We Reach You?</legend>
+              <legend class="form-group-title"><span class="form-group-num" aria-hidden="true">06</span> How Should We Reach You?</legend>
               <fieldset class="field" id="f-method" aria-describedby="f-method-err"{% if form.contact_method.errors %} aria-invalid="true"{% endif %}>
                 <legend>Preferred Contact Method <span class="req" aria-hidden="true">*</span></legend>
                 <div class="segmented segmented--block segmented--3">

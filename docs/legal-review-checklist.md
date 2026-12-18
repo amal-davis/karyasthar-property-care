@@ -25,6 +25,7 @@ you before work begins") and never show placeholder text. Setting a value replac
 | Hosting location | `hosting_location` | "may be stored on servers in India or in other countries" |
 | Data retention | `retention_policy` | Purposes that decide retention, no fixed period |
 | Payment terms (methods, timing, advances, taxes) | `payment_terms` | Communicated with the estimate and agreed before work begins |
+| Bill Payments service (how bills are funded, receipts, any service charge) | `bill_payment_terms` | Agreed with the customer before any bill is paid |
 | Cancellation and rescheduling | `cancellation_policy` | Explained and agreed before work begins |
 | Who carries out the work | `service_provider_model` | "members of our team or skilled workers and service providers we coordinate" |
 | Governing law | `governing_law` | No governing-law clause; asks customers to contact the business first |

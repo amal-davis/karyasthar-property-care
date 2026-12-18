@@ -67,6 +67,18 @@ a.contact-card:hover .contact-card-action .icon { transform: translateX(3px); }
 .contact-form .field input[type="text"], .contact-form .field input[type="email"], .contact-form .field input[type="tel"],
 .contact-form .field select, .contact-form .field textarea { background-color: var(--white); }
 
+/* Dependent location dropdowns: waiting for the parent choice, or no list yet for that area */
+.contact-form .field select:disabled { background-color: #f1efe8; border-color: var(--line); color: var(--muted); cursor: not-allowed; opacity: 1; }
+.contact-form .select-wrap:has(select:disabled)::after { opacity: 0.35; }
+.form-group-title .optional { margin-left: -0.25rem; font-family: var(--font-body); font-size: 0.85rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.form-group > .field-hint { margin: -0.6rem 0 1.25rem; }
+
+/* Bill Payments: which bills */
+fieldset.bill-options { padding: 1.25rem; border-radius: var(--radius); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); }
+.bill-options .choice-box { background: var(--ivory); }
+.bill-other { margin-top: 1rem; }
+.bill-options[hidden], .bill-other[hidden] { display: none; }
+
 /* Phone: country code + number as one field */
 .phone-field { margin: 0; padding: 0; border: 0; min-width: 0; }
 .phone-field legend { float: none; width: auto; padding: 0; }

@@ -6,9 +6,14 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
-from . import content
+from . import content, locations
 from .forms import COUNTRY_CODES, EnquiryForm, new_form_timestamp
 from .models import Enquiry
+
+
+# Property location and local body fields, saved as given (display names from core/locations.py)
+LOCATION_FIELDS = ['district', 'taluk', 'village', 'house_number', 'local_body_type', 'local_body_name',
+                   'ward_number', 'residents_association_number', 'local_contact_name', 'local_contact_phone']
 
 
 def confirmed_areas():
@@ -191,6 +196,8 @@ def contact(request):
                             property_type=data['property_type'], services=data['services'],
                             frequency=data['frequency'], contact_method=data['contact_method'],
                             message=data['message'], consent=data['consent'],
+                            **{field: data[field] for field in LOCATION_FIELDS},
+                            bill_types=data['bill_types'], other_bill_details=data['other_bill_details'],
                         )
                     except DatabaseError:
                         saved = False
@@ -218,8 +225,15 @@ def contact(request):
         'country_codes': COUNTRY_CODES,
         'property_types': Enquiry.PROPERTY_TYPES,
         'enquiry_services': Enquiry.SERVICES,
+        'bill_types': Enquiry.BILL_TYPES,
+        'selected_bills': form['bill_types'].value() or [],
         'frequencies': Enquiry.FREQUENCIES,
         'contact_methods': Enquiry.CONTACT_METHODS,
+        'districts': locations.DISTRICTS,
+        'taluk_groups': locations.taluk_groups(),
+        'village_groups': locations.village_groups(),
+        'local_body_types': locations.LOCAL_BODY_TYPES,
+        'local_body_groups': locations.local_body_groups(),
         'whatsapp_chat_url': f'https://wa.me/{whatsapp}?text={quote(content.WHATSAPP_MESSAGE)}' if whatsapp else '',
         'whatsapp_message': content.WHATSAPP_MESSAGE,
         'service_areas': content.SERVICE_AREAS,

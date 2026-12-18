@@ -5,6 +5,7 @@ from django.core import signing
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from . import locations
 from .forms import _TS_SALT
 from .models import Enquiry
 
@@ -21,6 +22,16 @@ VALID = {
     'country': 'United Arab Emirates',
     'property_location': 'Pattom, Thiruvananthapuram',
     'property_type': 'villa',
+    'district': 'Thiruvananthapuram',
+    'taluk': 'Thiruvananthapuram',
+    'village': 'Pattom',
+    'house_number': 'TC 12/345',
+    'local_body_type': 'corporation',
+    'local_body_name': 'Thiruvananthapuram',
+    'ward_number': '14',
+    'residents_association_number': 'PRA-27',
+    'local_contact_name': 'Suresh Nair',
+    'local_contact_phone': '+91 98765 43210',
     'services': ['plumbing', 'deep-cleaning'],
     'frequency': 'one-time',
     'contact_method': 'whatsapp',
@@ -100,6 +111,194 @@ class ContactPageTests(TestCase):
         client = Client(enforce_csrf_checks=True)
         response = client.post(reverse('contact'), {**VALID, 'form_ts': opened_seconds_ago(30)})
         self.assertEqual(response.status_code, 403)
+
+
+class LocationDataTests(TestCase):
+    """core/locations.py holds exactly the data the client supplied."""
+
+    def test_districts(self):
+        self.assertEqual(len(locations.DISTRICTS), 14)
+        self.assertEqual(locations.DISTRICTS[0], 'Thiruvananthapuram')
+        self.assertEqual(locations.DISTRICTS[-1], 'Kasaragod')
+
+    def test_thiruvananthapuram_taluks_and_village_counts(self):
+        expected = {'Thiruvananthapuram': 31, 'Nedumangadu': 28, 'Chirayinkeezhu': 17, 'Kattakada': 13,
+                    'Neyyattinkara': 21, 'Varkala': 12}
+        self.assertEqual(locations.taluks_for('Thiruvananthapuram'), list(expected))
+        for taluk, count in expected.items():
+            with self.subTest(taluk=taluk):
+                villages = locations.villages_for('Thiruvananthapuram', taluk)
+                self.assertEqual(len(villages), count)
+                self.assertEqual(len(set(villages)), count, 'no duplicates within a taluk')
+
+    def test_shared_villages_and_spelling_variants_are_kept(self):
+        for name in ['Mannoorkara', 'Perumkulam', 'Veeranakavu']:
+            self.assertIn(name, locations.villages_for('Thiruvananthapuram', 'Nedumangadu'))
+            self.assertIn(name, locations.villages_for('Thiruvananthapuram', 'Kattakada'))
+        self.assertIn('Karipooru / Karippooru', locations.villages_for('Thiruvananthapuram', 'Nedumangadu'))
+        self.assertIn('Attingal – Avanavancheri', locations.villages_for('Thiruvananthapuram', 'Chirayinkeezhu'))
+        self.assertIn('Varkala (M)', locations.villages_for('Thiruvananthapuram', 'Varkala'))
+
+    def test_no_data_is_invented_for_other_districts(self):
+        self.assertEqual(list(locations.TALUKS), ['Thiruvananthapuram'])
+        self.assertEqual(list(locations.LOCAL_BODIES), ['Thiruvananthapuram'])
+        self.assertEqual(locations.taluks_for('Ernakulam'), [])
+
+    def test_local_bodies(self):
+        panchayats = locations.local_bodies_for('Thiruvananthapuram', 'panchayat')
+        self.assertEqual(len(panchayats), 73)
+        self.assertEqual(len(set(panchayats)), 73)
+        self.assertEqual((panchayats[0], panchayats[-1]), ('ANJUTENGU', 'VELLARADA'))
+        self.assertEqual(locations.local_bodies_for('Thiruvananthapuram', 'municipality'),
+                         ['Attingal', 'Nedumangadu', 'Neyyattinkara', 'Varkala'])
+        self.assertEqual(locations.local_bodies_for('Thiruvananthapuram', 'corporation'), ['Thiruvananthapuram'])
+
+
+class LocationFormTests(TestCase):
+    def post(self, **overrides):
+        data = {**VALID, 'form_ts': opened_seconds_ago(30), **overrides}
+        return self.client.post(reverse('contact'), data)
+
+    def test_every_location_field_is_saved(self):
+        self.assertEqual(self.post().status_code, 302)
+        e = Enquiry.objects.get()
+        self.assertEqual((e.district, e.taluk, e.village), ('Thiruvananthapuram', 'Thiruvananthapuram', 'Pattom'))
+        self.assertEqual((e.local_body_type, e.local_body_name), ('corporation', 'Thiruvananthapuram'))
+        self.assertEqual((e.ward_number, e.house_number, e.residents_association_number), ('14', 'TC 12/345', 'PRA-27'))
+        self.assertEqual((e.local_contact_name, e.local_contact_phone), ('Suresh Nair', '+91 98765 43210'))
+        self.assertEqual(e.get_local_body_type_display(), 'Corporation')
+
+    def test_names_with_variants_are_saved_as_supplied(self):
+        self.post(taluk='Chirayinkeezhu', village='Elamba – Mudakkal', local_body_type='panchayat',
+                  local_body_name='MUDAKKAL')
+        e = Enquiry.objects.get()
+        self.assertEqual((e.village, e.local_body_name), ('Elamba – Mudakkal', 'MUDAKKAL'))
+
+    def test_optional_fields_can_be_left_empty(self):
+        self.post(residents_association_number='', local_contact_name='', local_contact_phone='')
+        self.assertEqual(Enquiry.objects.get().local_contact_phone, '')
+
+    def test_required_location_fields(self):
+        response = self.post(district='', house_number='', local_body_type='', ward_number='')
+        for message in ['Please select the district.', 'Please enter the house number.',
+                        'Please select the local body type.', 'Please enter the ward number.']:
+            self.assertContains(response, message)
+        response = self.post(taluk='', local_body_name='')
+        self.assertContains(response, 'Please select the taluk.')
+        self.assertContains(response, 'Please select the local body name.')
+        self.assertContains(self.post(village=''), 'Please select the village.')
+        self.assertEqual(Enquiry.objects.count(), 0)
+
+    def test_mismatched_choices_are_rejected(self):
+        cases = [
+            ({'taluk': 'Kochi'}, 'Please select a taluk in the chosen district.'),
+            ({'taluk': 'Varkala', 'village': 'Pattom'}, 'Please select a village in the chosen taluk.'),
+            ({'local_body_type': 'panchayat', 'local_body_name': 'Attingal'}, 'Please select a local body of the chosen type'),
+            ({'local_body_type': 'municipality', 'local_body_name': 'Thiruvananthapuram'}, 'Please select a local body of the chosen type'),
+            ({'district': 'Atlantis'}, 'Please select a district from the list.'),
+            ({'local_body_type': 'township'}, 'Please select a local body type from the list.'),
+            ({'local_contact_phone': 'call me'}, 'Please use digits only'),
+        ]
+        for overrides, message in cases:
+            with self.subTest(overrides=overrides):
+                self.assertContains(self.post(**overrides), message)
+        self.assertEqual(Enquiry.objects.count(), 0)
+
+    def test_district_without_supplied_lists_needs_no_taluk_village_or_local_body_name(self):
+        # Thiruvananthapuram names cannot be chosen for another district
+        response = self.post(district='Kollam', taluk='Varkala')
+        self.assertContains(response, 'Please select a taluk in the chosen district.')
+        self.assertContains(response, 'Please select a local body of the chosen type in this district.')
+        self.post(district='Ernakulam', taluk='', village='', local_body_type='municipality', local_body_name='')
+        e = Enquiry.objects.get()
+        self.assertEqual((e.district, e.taluk, e.village, e.local_body_name), ('Ernakulam', '', '', ''))
+
+    def test_form_lists_every_option_grouped_by_parent(self):
+        html = self.client.get(reverse('contact')).content.decode()
+        for district in locations.DISTRICTS:
+            self.assertIn(f'<option value="{district}">', html)
+        for district, taluk, villages in locations.village_groups():
+            self.assertIn(f'data-parent="{district}|{taluk}"', html)
+            for village in villages:
+                self.assertIn(f'<option value="{village}">', html)
+        for district, key, _, names in locations.local_body_groups():
+            self.assertIn(f'data-parent="{district}|{key}"', html)
+        for placeholder in ['Select District', 'Select Taluk', 'Select Village', 'Select Local Body Type',
+                            'Select Local Body Name']:
+            self.assertIn(f'>{placeholder}</option>', html)
+
+    def test_choices_are_kept_after_a_validation_error(self):
+        response = self.post(taluk='Kattakada', village='Mannoorkara', email='bad')
+        html = response.content.decode()
+        self.assertIn('<option value="Kattakada" selected>', html)
+        # Mannoorkara is listed under two taluks: only the chosen taluk's entry is selected
+        self.assertEqual(html.count('<option value="Mannoorkara" selected>'), 1)
+        self.assertLess(html.index('data-parent="Thiruvananthapuram|Kattakada"'),
+                        html.index('<option value="Mannoorkara" selected>'))
+
+
+class BillPaymentsTests(TestCase):
+    def post(self, **overrides):
+        data = {**VALID, 'form_ts': opened_seconds_ago(30), **overrides}
+        return self.client.post(reverse('contact'), data)
+
+    def test_bill_types_are_saved_with_the_service(self):
+        self.post(services=['bill-payments'], bill_types=['land-tax', 'electricity', 'other'],
+                  other_bill_details='  Building   tax ')
+        e = Enquiry.objects.get()
+        self.assertEqual(e.services, ['bill-payments'])
+        self.assertEqual(e.bill_types, ['land-tax', 'electricity', 'other'])
+        self.assertEqual(e.other_bill_details, 'Building tax')
+        self.assertEqual(e.bills_display(), 'Land Tax, Electricity Bill, Other Bills')
+
+    def test_service_needs_at_least_one_bill(self):
+        self.assertContains(self.post(services=['bill-payments']), 'Please select the bills you would like us to pay.')
+        self.assertContains(self.post(services=['bill-payments'], bill_types=['other']),
+                            'Please tell us which other bills you would like us to pay.')
+        self.assertContains(self.post(services=['bill-payments'], bill_types=['gas']), 'Select a valid choice')
+        self.assertEqual(Enquiry.objects.count(), 0)
+
+    def test_bills_are_dropped_without_the_service(self):
+        self.post(bill_types=['water'], other_bill_details='x')
+        e = Enquiry.objects.get()
+        self.assertEqual((e.bill_types, e.other_bill_details), ([], ''))
+
+    def test_listed_everywhere_services_are_shown(self):
+        self.assertContains(self.client.get(reverse('home')), 'Bill Payments')
+        services = self.client.get(reverse('services'))
+        self.assertContains(services, 'href="/contact/?service=bill-payments#enquiry-form"')
+        self.assertContains(services, '7 service categories')
+        contact = self.client.get(reverse('contact') + '?service=bill-payments')
+        self.assertContains(contact, 'value="bill-payments" checked')
+        for label in ['Land Tax', 'Property Tax', 'Electricity Bill', 'Water Bill', 'Other Bills']:
+            self.assertContains(contact, label)
+
+    def test_terms_explain_bill_payments_until_confirmed(self):
+        self.assertContains(self.client.get(reverse('terms_conditions')), 'Bill payments:')
+
+
+class EnquiryAdminTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        user = get_user_model().objects.create_superuser('admin', 'admin@example.com', 'pw')
+        self.client.force_login(user)
+
+    def test_change_page_shows_location_details(self):
+        self.client.post(reverse('contact'), {**VALID, 'form_ts': opened_seconds_ago(30)})
+        e = Enquiry.objects.get()
+        response = self.client.get(reverse('admin:core_enquiry_change', args=[e.pk]))
+        for text in ['Local body', 'Local contact person', 'Pattom', 'TC 12/345', 'PRA-27', 'Suresh Nair',
+                     '+91 98765 43210', "Residents&#x27; association number"]:
+            self.assertContains(response, text)
+        self.assertContains(self.client.get(reverse('admin:core_enquiry_changelist')), 'Pattom')
+
+    def test_older_enquiry_without_location_details_still_opens(self):
+        e = Enquiry.objects.create(full_name='Old Enquiry', email='old@example.com', phone_country_code='+91',
+                                   phone_number='98765 43210', country='India', property_location='Kowdiar',
+                                   property_type='villa', services=['plumbing'], frequency='one-time',
+                                   contact_method='email', consent=True)
+        self.assertEqual(self.client.get(reverse('admin:core_enquiry_change', args=[e.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse('admin:core_enquiry_changelist')).status_code, 200)
 
 
 class SharedNavigationTests(TestCase):
@@ -409,7 +608,9 @@ class LegalPageTests(TestCase):
         self.assertEqual(
             [f for f in EnquiryForm.base_fields if f not in ('website', 'form_ts')],
             ['full_name', 'email', 'phone_country_code', 'phone_number', 'country', 'property_location',
-             'property_type', 'services', 'frequency', 'contact_method', 'message', 'consent'],
+             'property_type', 'district', 'taluk', 'village', 'house_number', 'local_body_type', 'local_body_name',
+             'ward_number', 'residents_association_number', 'local_contact_name', 'local_contact_phone',
+             'services', 'bill_types', 'other_bill_details', 'frequency', 'contact_method', 'message', 'consent'],
             'The enquiry form changed: update "Information We Collect" in the Privacy Policy.')
 
     def test_deploy_check_lists_unconfirmed_legal_details(self):
