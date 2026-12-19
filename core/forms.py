@@ -5,18 +5,19 @@ from django import forms
 from django.core import signing
 
 from . import locations
+from .country_codes import COUNTRIES, POPULAR
 from .models import Enquiry, Service
 
-# Codes for the phone field. Common countries for Kerala's overseas families first.
-COUNTRY_CODES = [
-    ('+91', '+91 India'), ('+971', '+971 UAE'), ('+966', '+966 Saudi Arabia'), ('+974', '+974 Qatar'),
-    ('+965', '+965 Kuwait'), ('+968', '+968 Oman'), ('+973', '+973 Bahrain'), ('+44', '+44 UK'),
-    ('+1', '+1 USA / Canada'), ('+61', '+61 Australia'), ('+64', '+64 New Zealand'), ('+65', '+65 Singapore'),
-    ('+60', '+60 Malaysia'), ('+49', '+49 Germany'), ('+353', '+353 Ireland'), ('+31', '+31 Netherlands'),
-    ('+33', '+33 France'), ('+39', '+39 Italy'), ('+41', '+41 Switzerland'), ('+46', '+46 Sweden'),
-    ('+852', '+852 Hong Kong'), ('+81', '+81 Japan'), ('+27', '+27 South Africa'),
-    ('other', 'Other (type the code)'),
+# Country codes for the phone field: every country and territory (core/country_codes.py), the common ones first.
+# The form sends the ISO code (e.g. "IN"), so the chosen flag survives a validation error, and +1 or +44 stay
+# distinct countries; the enquiry stores the dialling code (e.g. "+91").
+_POPULAR = [c for code in POPULAR for c in COUNTRIES if c[0] == code]
+PHONE_COUNTRY_GROUPS = [
+    ('Popular', _POPULAR),
+    ('All countries', [c for c in COUNTRIES if c[0] not in POPULAR]),
 ]
+DIAL_CODES = {code: dial for code, _name, dial in COUNTRIES}
+COUNTRY_CODE_CHOICES = [(code, f'{name} ({dial})') for code, name, dial in COUNTRIES] + [('other', 'Other (type the code)')]
 
 MIN_FILL_SECONDS = 3   # bots usually submit instantly
 _TS_SALT = 'karyasthar.enquiry.ts'
@@ -43,7 +44,8 @@ class EnquiryForm(forms.Form):
         'required': 'Please enter your email address.',
         'invalid': 'Please enter a valid email address, e.g. name@example.com.',
     })
-    phone_country_code = forms.ChoiceField(choices=COUNTRY_CODES, error_messages={'required': 'Please choose a country code.'})
+    phone_country_code = forms.ChoiceField(choices=COUNTRY_CODE_CHOICES, error_messages={
+        'required': 'Please choose a country code.', 'invalid_choice': 'Please choose a country code from the list.'})
     phone_number = forms.CharField(max_length=24, error_messages={'required': 'Please enter your phone or WhatsApp number.'})
     country = forms.CharField(max_length=80, error_messages={'required': 'Please tell us which country you live in.'})
     property_location = forms.CharField(max_length=160, error_messages={'required': 'Please enter the area or address of the property.'})
@@ -108,6 +110,10 @@ class EnquiryForm(forms.Form):
         if value:
             check_phone(value)
         return value
+
+    def clean_phone_country_code(self):
+        code = self.cleaned_data['phone_country_code']
+        return DIAL_CODES.get(code, code)   # "IN" becomes "+91"; "other" stays
 
     def clean_phone_number(self):
         value = self.cleaned_data['phone_number'].strip()

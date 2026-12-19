@@ -28,7 +28,7 @@ def site(request):
         'nav_services': Service.objects.on_website().only('title', 'home_title', 'slug'),
         'current_year': date.today().year,
         # Bump when CSS/JS change so browsers fetch the new files (phase 2: ManifestStaticFilesStorage).
-        'asset_version': '42',
+        'asset_version': '44',
         'static_preview': getattr(settings, 'STATIC_PREVIEW', False),
         'csrf_cookie_name': settings.CSRF_COOKIE_NAME,   # read by static/js/contact.js
     }

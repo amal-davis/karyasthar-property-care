@@ -1,3 +1,4 @@
+{% load static %}
 <section class="section section--white contact-enquiry" id="enquiry-form" aria-labelledby="form-title">
   <div class="container-xl">
     <div class="row gx-lg-5 gy-5">
@@ -73,11 +74,16 @@
                   <fieldset class="phone-field" id="f-phone-group" aria-describedby="f-phone-hint f-phone-err">
                     <legend>Phone / WhatsApp Number <span class="req" aria-hidden="true">*</span></legend>
                     <div class="phone-group">
-                      <div class="select-wrap">
+                      {% comment %} Every country (core/country_codes.py). contact.js turns this list into a searchable picker
+                         with flags (static/vendor/flag-icons); without JavaScript it stays a plain dropdown. {% endcomment %}
+                      <div class="select-wrap" data-country-picker data-flag-base="{% static 'vendor/flag-icons/' %}">
                         <label class="visually-hidden" for="f-code">Country code</label>
-                        <select id="f-code" name="phone_country_code" required autocomplete="tel-country-code"{% if form.phone_country_code.errors %} aria-invalid="true"{% endif %}>
+                        <select id="f-code" name="phone_country_code" required{% if form.phone_country_code.errors %} aria-invalid="true"{% endif %}>
                           <option value="">Code</option>
-                          {% for value, label in country_codes %}<option value="{{ value }}"{% if form.phone_country_code.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                          {% for group, countries in phone_country_groups %}<optgroup label="{{ group }}">
+                            {% for code, name, dial in countries %}<option value="{{ code }}" data-dial="{{ dial }}"{% if form.phone_country_code.value == code %} selected{% endif %}>{{ name }} ({{ dial }})</option>{% endfor %}
+                          </optgroup>{% endfor %}
+                          <option value="other"{% if form.phone_country_code.value == 'other' %} selected{% endif %}>Other (type the code)</option>
                         </select>
                       </div>
                       <label class="visually-hidden" for="f-phone">Phone number</label>

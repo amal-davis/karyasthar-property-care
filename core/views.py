@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from . import content, locations
-from .forms import COUNTRY_CODES, EnquiryForm, new_form_timestamp
+from .forms import PHONE_COUNTRY_GROUPS, EnquiryForm, new_form_timestamp
 from .models import FAQ, Enquiry, HeroSlide, Service, Testimonial
 
 
@@ -244,7 +244,7 @@ def handle_enquiry(request, page_url):
         'preselected_labels': [dict(form.fields['services'].choices)[v] for v in form.initial.get('services', [])] if not form.is_bound else [],
         'save_failed': save_failed,
         'sent_name': request.session.pop('enquiry_sent', None),
-        'country_codes': COUNTRY_CODES,
+        'phone_country_groups': PHONE_COUNTRY_GROUPS,
         'property_types': Enquiry.PROPERTY_TYPES,
         'enquiry_services': form.fields['services'].choices,
         'bill_types': Enquiry.BILL_TYPES,

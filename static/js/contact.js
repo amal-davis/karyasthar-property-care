@@ -38,6 +38,244 @@
   var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var byId = function (id) { return document.getElementById(id); };
 
+  // Phone country code: a searchable list with flags, built from the server's <select> (which stays in the form,
+  // hidden, and is what gets sent). Without JavaScript the plain dropdown is used.
+  var countryPicker = (function () {
+    var wrap = form.querySelector('[data-country-picker]');
+    var select = byId('f-code');
+    if (!wrap || !select) return null;
+    var group = wrap.parentNode;
+    var flagBase = wrap.getAttribute('data-flag-base');
+    var fold = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+
+    // One entry per option: {value, name, dial, group, search}
+    var items = [];
+    Array.prototype.forEach.call(select.options, function (o) {
+      if (!o.value) return;
+      var dial = o.getAttribute('data-dial') || '';
+      var name = dial ? o.text.replace(/\s*\([^)]*\)\s*$/, '') : o.text;
+      var label = o.parentNode.tagName === 'OPTGROUP' ? o.parentNode.label : '';
+      items.push({ value: o.value, name: name, dial: dial, group: label, search: fold(name) + ' ' + o.value.toLowerCase() });
+    });
+
+    function flag(item) {
+      var box = document.createElement('span');
+      box.className = 'cp-flag';
+      box.setAttribute('aria-hidden', 'true');
+      if (item && item.dial) {
+        var img = document.createElement('img');
+        img.src = flagBase + item.value.toLowerCase() + '.svg';
+        img.alt = '';
+        img.loading = 'lazy';
+        img.width = 24; img.height = 18;
+        box.appendChild(img);
+      } else if (item) {
+        box.classList.add('cp-flag--other');
+        box.textContent = '+';
+      }
+      return box;
+    }
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cp-button';
+    button.id = 'f-code-button';
+    button.setAttribute('aria-haspopup', 'listbox');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', 'cp-panel');
+
+    var panel = document.createElement('div');
+    panel.className = 'cp-panel';
+    panel.id = 'cp-panel';
+    // The site's smooth scrolling (Lenis, main.js) takes the mouse wheel for the page; this lets the list scroll itself
+    panel.setAttribute('data-lenis-prevent', '');
+    panel.hidden = true;
+    var search = document.createElement('input');
+    search.type = 'text';
+    search.className = 'cp-search';
+    search.placeholder = 'Search country or code';
+    search.autocomplete = 'off';
+    search.setAttribute('role', 'combobox');
+    search.setAttribute('aria-label', 'Search countries by name or code');
+    search.setAttribute('aria-autocomplete', 'list');
+    search.setAttribute('aria-expanded', 'true');
+    search.setAttribute('aria-controls', 'cp-list');
+    var list = document.createElement('ul');
+    list.className = 'cp-list';
+    list.id = 'cp-list';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', 'Country codes');
+    var empty = document.createElement('p');
+    empty.className = 'cp-empty';
+    empty.textContent = 'No country found. Choose “Other” at the end of the list and type the full number with its code.';
+    empty.hidden = true;
+    panel.appendChild(search);
+    panel.appendChild(list);
+    panel.appendChild(empty);
+
+    select.hidden = true;
+    select.tabIndex = -1;
+    wrap.classList.add('is-enhanced');
+    wrap.insertBefore(button, select);
+    group.classList.add('has-picker');
+    group.appendChild(panel);
+
+    var shown = [];   // items in the list right now, in order
+    var active = -1;
+
+    function current() {
+      for (var i = 0; i < items.length; i++) if (items[i].value === select.value) return items[i];
+      return null;
+    }
+
+    function renderButton() {
+      var item = current();
+      button.innerHTML = '';
+      if (item) button.appendChild(flag(item));   // no empty flag box before a choice, so "Code" fits
+      var text = document.createElement('span');
+      text.className = 'cp-dial';
+      text.textContent = item ? (item.dial || 'Other') : 'Code';
+      button.appendChild(text);
+      button.setAttribute('aria-label', 'Country code: ' + (item ? item.name + (item.dial ? ' ' + item.dial : '') : 'not chosen'));
+      if (item) button.title = item.name + (item.dial ? ' (' + item.dial + ')' : '');
+      else button.removeAttribute('title');
+    }
+
+    function renderList() {
+      var q = fold(search.value.trim());
+      var digits = q.replace(/[^\d]/g, '');
+      var byDial = /^\+?\d[\d\s]*$/.test(q);
+      if (!q) shown = items.slice();
+      else if (byDial) {
+        shown = items.filter(function (it) { return it.dial && it.dial.slice(1).indexOf(digits) === 0; });
+        shown.sort(function (a, b) { return a.dial.length - b.dial.length; });
+      } else {
+        var starts = [], contains = [];
+        items.forEach(function (it) {
+          var i = it.search.indexOf(q);
+          if (i === 0) starts.push(it);
+          else if (i > 0 && (it.search.charAt(i - 1) === ' ' || q.length > 2)) contains.push(it);
+        });
+        shown = starts.concat(contains);
+      }
+
+      list.innerHTML = '';
+      var lastGroup = null;
+      shown.forEach(function (it, index) {
+        if (!q && it.group && it.group !== lastGroup) {
+          var head = document.createElement('li');
+          head.className = 'cp-group';
+          head.setAttribute('role', 'presentation');
+          head.textContent = it.group;
+          list.appendChild(head);
+          lastGroup = it.group;
+        }
+        var li = document.createElement('li');
+        li.className = 'cp-option';
+        li.id = 'cp-opt-' + it.value;
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', String(it.value === select.value));
+        li.setAttribute('data-index', index);
+        li.appendChild(flag(it));
+        var name = document.createElement('span');
+        name.className = 'cp-name';
+        name.textContent = it.name;
+        li.appendChild(name);
+        if (it.dial) {
+          var dial = document.createElement('span');
+          dial.className = 'cp-code';
+          dial.textContent = it.dial;
+          li.appendChild(dial);
+        }
+        list.appendChild(li);
+      });
+      empty.hidden = shown.length > 0;
+      var selectedIndex = -1;
+      shown.forEach(function (it, i) { if (it.value === select.value) selectedIndex = i; });
+      setActive(q ? 0 : Math.max(selectedIndex, 0), !q);
+    }
+
+    function setActive(index, center) {
+      var old = list.querySelector('.is-active');
+      if (old) old.classList.remove('is-active');
+      active = shown.length ? Math.max(0, Math.min(index, shown.length - 1)) : -1;
+      if (active < 0) { search.removeAttribute('aria-activedescendant'); return; }
+      var li = byId('cp-opt-' + shown[active].value);
+      li.classList.add('is-active');
+      search.setAttribute('aria-activedescendant', li.id);
+      if (center) list.scrollTop = li.offsetTop - list.clientHeight / 2 + li.offsetHeight / 2;
+      else if (li.offsetTop < list.scrollTop) list.scrollTop = li.offsetTop;
+      else if (li.offsetTop + li.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = li.offsetTop + li.offsetHeight - list.clientHeight;
+    }
+
+    function open(text) {
+      if (!panel.hidden) return;
+      panel.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      search.value = text || '';
+      renderList();
+      search.focus();
+      document.addEventListener('pointerdown', outside, true);
+    }
+
+    function close(focusButton) {
+      if (panel.hidden) return;
+      panel.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('pointerdown', outside, true);
+      if (focusButton) button.focus();
+    }
+
+    function outside(e) { if (!group.contains(e.target)) close(false); }
+
+    function choose(item) {
+      var changed = select.value !== item.value;
+      select.value = item.value;
+      renderButton();
+      close(false);
+      if (changed) select.dispatchEvent(new Event('change', { bubbles: true }));
+      var phone = byId('f-phone');
+      if (phone) phone.focus();
+    }
+
+    button.addEventListener('click', function () { if (panel.hidden) open(); else close(true); });
+    button.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); }
+      else if (e.key.length === 1 && /[\w+]/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); open(e.key); }
+    });
+    search.addEventListener('input', renderList);
+    search.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'PageDown') { e.preventDefault(); setActive(active + 8); }
+      else if (e.key === 'PageUp') { e.preventDefault(); setActive(active - 8); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (active >= 0) choose(shown[active]); }
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close(false);
+    });
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep focus in the search box
+    list.addEventListener('click', function (e) {
+      var li = e.target.closest('.cp-option');
+      if (li) choose(shown[+li.getAttribute('data-index')]);
+    });
+    panel.addEventListener('focusout', function (e) { if (!group.contains(e.relatedTarget)) close(false); });
+
+    // Keep aria-invalid on the button in step with the hidden select (set by showError below)
+    new MutationObserver(function () {
+      if (select.hasAttribute('aria-invalid')) button.setAttribute('aria-invalid', 'true');
+      else button.removeAttribute('aria-invalid');
+    }).observe(select, { attributes: true, attributeFilter: ['aria-invalid'] });
+    if (select.hasAttribute('aria-invalid')) button.setAttribute('aria-invalid', 'true');
+
+    renderButton();
+    return { button: button };
+  })();
+
+  // The element to focus for a field: the flag picker's button stands in for its hidden dropdown
+  function focusable(el) {
+    return countryPicker && el === byId('f-code') ? countryPicker.button : el;
+  }
+
   function phoneError(v) {
     if (!/^\+?[\d\s()-]+$/.test(v)) return 'Please use digits only, e.g. 50 123 4567.';
     var digits = v.replace(/\D/g, '').length;
@@ -275,7 +513,7 @@
         ? (firstInvalid.querySelector('select:invalid, input:not([type="hidden"])') || firstInvalid)
         : firstInvalid;
       if (firstInvalid.id === 'f-phone-group' && byId('f-code').value) target = byId('f-phone');
-      target.focus({ preventScroll: true });
+      focusable(target).focus({ preventScroll: true });
       firstInvalid.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
       return;
     }
@@ -320,7 +558,7 @@
     var firstServerError = form.querySelector('[aria-invalid="true"]');
     var focusEl = firstServerError && firstServerError.tagName === 'FIELDSET'
       ? firstServerError.querySelector('input, select') : firstServerError;
-    (focusEl || serverStatus).focus({ preventScroll: true });
+    (focusable(focusEl) || serverStatus).focus({ preventScroll: true });
     (firstServerError || serverStatus).scrollIntoView({ behavior: 'auto', block: 'center' });
   }
 })();

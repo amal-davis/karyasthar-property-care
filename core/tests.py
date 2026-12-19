@@ -1,6 +1,7 @@
 import time
 from unittest import mock
 
+from django.conf import settings
 from django.core import signing
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -18,7 +19,7 @@ def opened_seconds_ago(seconds):
 VALID = {
     'full_name': '  Anil   Kumar ',
     'email': 'anil@example.com',
-    'phone_country_code': '+971',
+    'phone_country_code': 'AE',   # the form sends the ISO code; the enquiry stores +971
     'phone_number': '50 123 4567',
     'country': 'United Arab Emirates',
     'property_location': 'Pattom, Thiruvananthapuram',
@@ -133,6 +134,28 @@ class ContactPageTests(TestCase):
         self.assertContains(self.post(phone_number='123'), 'Please enter a valid phone number.')
         self.assertContains(self.post(phone_country_code='other', phone_number='470 12 34 56'), 'Please start the number with your country code')
         self.assertEqual(Enquiry.objects.count(), 0)
+
+    def test_every_country_code_is_offered(self):
+        from .country_codes import COUNTRIES
+        response = self.client.get(reverse('contact'))
+        self.assertGreater(len(COUNTRIES), 240)
+        self.assertContains(response, '<option value="IN" data-dial="+91"')
+        self.assertContains(response, 'Brazil (+55)')
+        self.assertContains(response, 'vendor/flag-icons/')
+        for code, _name, _dial in COUNTRIES:   # a flag for every country
+            self.assertTrue((settings.BASE_DIR / 'static' / 'vendor' / 'flag-icons' / f'{code.lower()}.svg').exists(), code)
+
+    def test_country_code_is_stored_as_dialling_code(self):
+        self.post(phone_country_code='CA', phone_number='416 555 0199')
+        self.assertEqual(Enquiry.objects.get().full_phone, '+1 416 555 0199')
+
+    def test_country_code_must_come_from_the_list(self):
+        self.assertContains(self.post(phone_country_code='+91'), 'Please choose a country code from the list.')
+        self.assertEqual(Enquiry.objects.count(), 0)
+
+    def test_choice_is_kept_after_an_error(self):
+        response = self.post(phone_country_code='GB', email='not-an-email')
+        self.assertContains(response, '<option value="GB" data-dial="+44" selected>')
 
     def test_honeypot_is_dropped_silently(self):
         response = self.post(website='http://spam.example')
