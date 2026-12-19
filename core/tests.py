@@ -54,7 +54,7 @@ class HomeEnquiryFormTests(TestCase):
         contact = self.client.get(reverse('contact')).content.decode()
         self.assertIn('action="/#enquiry-form"', html)
         for marker in ['id="enquiry-form"', 'data-contact-form', 'id="f-district"', 'id="f-body-name"', 'id="f-ra"',
-                       '04</span> Local Contact Person', 'id="f-bills"', 'Submit Enquiry']:
+                       '03</span> Local Contact Person', 'id="f-bills"', 'Submit Enquiry']:
             self.assertEqual(html.count(marker), 1, marker)
             self.assertIn(marker, contact)
         self.assertIn('js/contact.js', html)
@@ -269,14 +269,30 @@ class LocationFormTests(TestCase):
                             'Select Local Body Name']:
             self.assertIn(f'>{placeholder}</option>', html)
 
-    def test_location_and_address_fields_follow_the_client_order(self):
-        html = self.client.get(reverse('contact')).content.decode()
-        order = ['id="f-district"', 'id="f-taluk"', 'id="f-village"', 'id="f-body-name"', 'id="f-ward"',
-                 'id="f-house"', 'id="f-ra"', '04</span> Local Contact Person']
-        for marker in order + ['id="f-body-type"', 'id="f-location"', 'id="f-type"']:
-            self.assertEqual(html.count(marker), 1, marker)
-        positions = [html.index(marker) for marker in order]
-        self.assertEqual(positions, sorted(positions))
+    def test_property_details_is_one_section_in_the_client_order(self):
+        for page in ['home', 'contact']:
+            html = self.client.get(reverse(page)).content.decode()
+            order = ['02</span> Property Details', 'id="f-type"', 'id="f-district"', 'id="f-taluk"', 'id="f-village"',
+                     'id="f-body-type"', 'id="f-body-name"', 'id="f-ward"', 'id="f-house"', 'id="f-ra"',
+                     'id="f-location"', '03</span> Local Contact Person', '04</span> Services Needed',
+                     '05</span> How Should We Reach You?']
+            for marker in order:
+                self.assertEqual(html.count(marker), 1, (page, marker))
+            positions = [html.index(marker) for marker in order]
+            self.assertEqual(positions, sorted(positions), page)
+            self.assertNotIn('Property Location and Address Details', html)
+            # one fieldset holds every Property Details field
+            section = html[html.index('02</span> Property Details'):html.index('03</span> Local Contact Person')]
+            self.assertEqual(section.count('</fieldset>'), 1, page)
+
+    def test_local_body_names_match_the_client_lists(self):
+        bodies = locations.LOCAL_BODIES['Thiruvananthapuram']
+        self.assertEqual([k for k, _ in locations.LOCAL_BODY_TYPES], ['panchayat', 'municipality', 'corporation'])
+        self.assertEqual(len(bodies['panchayat']), 73)
+        self.assertEqual(len(set(bodies['panchayat'])), 73)
+        self.assertEqual((bodies['panchayat'][0], bodies['panchayat'][-1]), ('ANJUTENGU', 'VELLARADA'))
+        self.assertEqual(bodies['municipality'], ['Attingal', 'Nedumangadu', 'Neyyattinkara', 'Varkala'])
+        self.assertEqual(bodies['corporation'], ['Thiruvananthapuram'])
 
     def test_choices_are_kept_after_a_validation_error(self):
         response = self.post(taluk='Kattakada', village='Mannoorkara', email='bad')

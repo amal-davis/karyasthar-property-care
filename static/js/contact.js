@@ -84,15 +84,15 @@
       if (code === 'other' && v.charAt(0) !== '+') return 'Please start the number with your country code, e.g. +32 470 12 34 56.';
     },
     'f-country': function () { if (!byId('f-country').value.trim()) return 'Please tell us which country you live in.'; },
+    'f-type': function () { if (!byId('f-type').value) return 'Please select the property type.'; },
     'f-district': function () { if (!byId('f-district').value) return 'Please select the district.'; },
     'f-taluk': function () { return dependentError('f-taluk', 'Please select the taluk.'); },
     'f-village': function () { return dependentError('f-village', 'Please select the village.'); },
-    'f-house': function () { if (!byId('f-house').value.trim()) return 'Please enter the house number.'; },
-    'f-location': function () { if (!byId('f-location').value.trim()) return 'Please enter the area or address of the property.'; },
-    'f-type': function () { if (!byId('f-type').value) return 'Please select the property type.'; },
     'f-body-type': function () { if (!byId('f-body-type').value) return 'Please select the local body type.'; },
     'f-body-name': function () { return dependentError('f-body-name', 'Please select the local body name.'); },
     'f-ward': function () { if (!byId('f-ward').value.trim()) return 'Please enter the ward number.'; },
+    'f-house': function () { if (!byId('f-house').value.trim()) return 'Please enter the house number.'; },
+    'f-location': function () { if (!byId('f-location').value.trim()) return 'Please enter the area or address of the property.'; },
     'f-local-phone': function () {
       var v = byId('f-local-phone').value.trim();
       if (v) return phoneError(v);
@@ -229,7 +229,10 @@
 
   district.addEventListener('change', updateLocation);
   taluk.select.addEventListener('change', updateLocation);
-  bodyType.addEventListener('change', updateLocation);
+  bodyType.addEventListener('change', function () {
+    bodyName.select.value = '';   // a new local body type always starts with no local body name chosen
+    updateLocation();
+  });
   updateLocation();   // keeps choices returned by the server after a validation error
   updateBills();
 
